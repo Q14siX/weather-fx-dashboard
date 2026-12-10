@@ -1,5 +1,23 @@
 # Changelog / Änderungsverlauf
 
+## 20261210.172818 — 10.12.2026 — Dashboard-/Ansichtswechsel und Schneefall / View switching and snow shedding
+
+**Deutsch**
+
+- Beim Wechsel zwischen Home-Assistant-Dashboards oder Ansichten fällt angesammelter Kartenschnee als sichtbare Schneepartikel herunter; bisherige Ablagerungen werden nicht auf neue Karten übertragen.
+- Schnee am unteren Bildschirmrand verlässt die alte Ansicht als eine einzige zusammenhängende Schneedecke, ohne blockartige Trennstellen oder doppelte Ablagerungen.
+- Frische Karten- und Kollisionserkennung unmittelbar nach dem Navigieren und nach verzögertem Rendering; auch Karten in offenen Shadow-DOM-Bereichen werden neu erfasst.
+- Wechsel mit unveränderter URL, Hash-Routen, schnelle aufeinanderfolgende Wechsel und schneefreie Ansichten berücksichtigt; alte Kartenreferenzen werden sicher verworfen.
+- Vier gezielte fehlerfreie Chromium-Regressionsprüfungen (zwei Durchläufe jeweils auf Desktop und Smartphone), JavaScript-Syntax- und ZIP-Prüfung.
+
+**English**
+
+- Changing Home Assistant dashboards or views releases settled snow from previous cards as falling particles instead of instantly deleting it or carrying it to unrelated new cards.
+- The previous bottom snowbank descends as a single seamless profile without seams or duplicate deposits.
+- Rebuild the collision map immediately after navigation and rescan after asynchronously rendered cards and open shadow roots are ready.
+- Support unchanged-URL view replacements, hash navigation, rapid consecutive switches and changes with no settled snow; discard stale card references.
+- Four focused clean Chromium browser regressions (two desktop and two mobile passes), plus JavaScript syntax and ZIP validation.
+
 ## 20261210.170452 — 10.12.2026 — Scrollrichtung und Schneeträgheit / Directional scroll-snow physics
 
 **Deutsch**

@@ -1,6 +1,6 @@
-/* Weather FX Dashboard — v20261210.170452 — HACS/Marketplace dashboard plugin (MIT) */
+/* Weather FX Dashboard — v20261210.172818 — HACS/Marketplace dashboard plugin (MIT) */
 /* One registered JavaScript resource; no dashboard cards or CDN required. */
-const FX_VERSION="20261210.170452";
+const FX_VERSION="20261210.172818";
 // Hard caps represent simultaneous scene objects, never objects per spawn pass.
 const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // A dashboard card is a visual foreground feature, NOT a weatherproof roof.
@@ -9,7 +9,7 @@ const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // produces deposits, splashes or ricochets. Other collision targets (pointer,
 // decorations and lower display edge) retain their existing behavior.
 const FX_CARD_CONTACT_CHANCE=Object.freeze({snow:.30,rain:.18,hail:.23,snowChunk:.35});
-const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.170452",import.meta.url).href;
+const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.172818",import.meta.url).href;
 const FX_KEY="weather-fx-dashboard:settings:v1"; // Preserve existing settings during upgrades.
 const FX_SCROLL_MIGRATION_KEY="weather-fx-dashboard:migrated:scroll-snow:v2";
 // Personal birthday records are isolated per authenticated Home Assistant user.
@@ -1214,6 +1214,11 @@ class WeatherFXEngine {
     this.balloons=[];this.balloonFragments=[];this.balloonSprites=[];this.nextBalloon=0;this.nextConfetti=0;this.nextBirthdayGift=0;
     this.santa=null;this.bunny=null;this.snowChunks=[];this.gifts=[];this.eggs=[];this.giftSerial=0;this.heartSprites=[];
     this.pressureWaves=[];this.looseStrings=[];this.splashes=[];this.viewKey=location.pathname+location.search+location.hash;
+    // Navigation keeps old snow visible briefly while the new dashboard is
+    // detected. None of these transient visuals are deposited on new cards.
+    this.navigationSnow=[];this.navigationSnowSheets=[];
+    this.navigationScanTimers=new Set();this.navigationScanGeneration=0;
+    this.navigationTransitionActive=false;this.navigationTransitionAt=0;
     this.quake=null;this.quakeCards=new Map();this.quakeTextStates=new Map();this.quakeGlyphs=[];
     this.quakeLastSensor="";this.quakeLastSample=null;this.quakeLastTriggeredAt=-Infinity;
 
@@ -1305,7 +1310,18 @@ class WeatherFXEngine {
     this.onResize=()=>{this.clearPointerInteraction();
       if(!this.resizeRaf)this.resizeRaf=requestAnimationFrame(()=>{this.resizeRaf=0;this.resize();});
     };
-    this.onNav=()=>{this.checkViewChange();this.domDirty=true;this.sync();};
+    this.onNav=()=>{
+      if(!this.checkViewChange()){
+        // Some HA panel updates replace the rendered view at the same URL.
+        // Only a disconnected MAJORITY indicates a genuine view replacement;
+        // normal individual-card updates must preserve settled snow.
+        const old=[...this.shelves.keys()];
+        const disconnected=old.filter(node=>!node.isConnected).length;
+        if(old.length&&disconnected>old.length*.6)this.transitionViewSnow();
+        else this.scheduleNavigationScans();
+      }
+      this.domDirty=true;this.sync();
+    };
     this.onMedia=()=>this.ensureLoop();
     this.onScroll=event=>{
       this.scrollPending=true;this.lastScrollAt=performance.now();
@@ -1348,7 +1364,7 @@ class WeatherFXEngine {
       [window,"resize",this.onResize,{passive:true}],[window,"scroll",this.onScroll,{passive:true,capture:true}],
       [document,"visibilitychange",this.onVisibility],[window,"focus",this.onBirthdayResume],
       [window,"pageshow",this.onBirthdayResume],[window,"online",this.onBirthdayResume],[window,"popstate",this.onNav],
-      [window,"location-changed",this.onNav],[window,"storage",this.onStorage],[document,"keydown",this.onKeyboard]])target.addEventListener(ev,fn,opts);
+      [window,"hashchange",this.onNav],[window,"location-changed",this.onNav],[window,"storage",this.onStorage],[document,"keydown",this.onKeyboard]])target.addEventListener(ev,fn,opts);
     this.media.addEventListener?.("change",this.onMedia);
     // Mobile browser bars and split-screen layouts can change the visible
     // viewport without firing a standard window.resize event.
@@ -1363,6 +1379,7 @@ class WeatherFXEngine {
   }
   destroy(){
     this.clearPointerInteraction();this.detachBirthdaySync();
+    this.cancelNavigationScans();
     clearInterval(this.syncTimer);if(this.raf)cancelAnimationFrame(this.raf);
     if(this.resizeRaf)cancelAnimationFrame(this.resizeRaf);this.resizeRaf=0;
     this.stopDomEffects();this.resetQuake();this.detachServerClock();this.clearGifts();this.clearEggs();
@@ -1372,7 +1389,7 @@ class WeatherFXEngine {
       [window,"resize",this.onResize],[window,"scroll",this.onScroll,true],
       [document,"visibilitychange",this.onVisibility],[window,"focus",this.onBirthdayResume],
       [window,"pageshow",this.onBirthdayResume],[window,"online",this.onBirthdayResume],[window,"popstate",this.onNav],
-      [window,"location-changed",this.onNav],[window,"storage",this.onStorage],[document,"keydown",this.onKeyboard]])target.removeEventListener(ev,fn,capture);
+      [window,"hashchange",this.onNav],[window,"location-changed",this.onNav],[window,"storage",this.onStorage],[document,"keydown",this.onKeyboard]])target.removeEventListener(ev,fn,capture);
     this.media.removeEventListener?.("change",this.onMedia);
     this.visualViewport?.removeEventListener("resize",this.onResize);
     window.removeEventListener("orientationchange",this.onResize);
@@ -1606,13 +1623,136 @@ class WeatherFXEngine {
   }
   checkViewChange(){
     const next=location.pathname+location.search+location.hash;
-    if(next===this.viewKey)return;
-    this.viewKey=next;this.resetSceneForNavigation();
+    if(next===this.viewKey)return false;
+    this.viewKey=next;
+    this.transitionViewSnow();
+    return true;
+  }
+  captureNavigationSnow(){
+    const flakes=[],sheets=[],maxFlakes=420;
+    // Preserve the actual last-known positions. The old DOM nodes may already
+    // have been detached by the time Home Assistant dispatches a route event.
+    for(const shelf of this.shelves.values()){
+      if(!shelf.snowBins?.length||shelf.depth<.25)continue;
+      if(shelf.y>this.h+30||shelf.y+shelf.h<0||shelf.x>this.w||shelf.x+shelf.w<0)continue;
+      const bins=shelf.snowBins,stride=Math.max(1,Math.ceil(bins.length/25));
+      for(let i=0;i<bins.length&&flakes.length<maxFlakes;i+=stride){
+        const height=bins[i];if(height<.3)continue;
+        const x=shelf.x+shelf.w*i/Math.max(1,bins.length-1);
+        const surface=fxShelfYAt(shelf,x);if(surface===null)continue;
+        const y=surface-height*.55;
+        flakes.push({x,y,vx:this.random(-28,28)+(this.gustVelocity||0)*.09,
+          vy:this.random(25,75),r:fxClamp(1.2+Math.sqrt(height)*.55,1.3,5.8),age:0});
+      }
+    }
+    // Snow already falling at the instant of navigation does not disappear.
+    for(const p of this.snowChunks){
+      if(flakes.length>=maxFlakes)break;
+      if(!Number.isFinite(p.x)||!Number.isFinite(p.y)||p.y<-60||p.y>this.h+40)continue;
+      flakes.push({x:p.x,y:p.y,vx:p.vx||0,vy:Math.max(0,p.vy||0),r:p.r||2,age:0});
+    }
+    // Snow accumulated at the screen edge falls as ONE continuous profile,
+    // never a collection of rectangular blocks with visible seam lines.
+    if(this.snowline?.some(value=>value>.25))
+      sheets.push({x:0,y:this.h,vy:0,age:0,values:Float32Array.from(this.snowline)});
+    for(const sheet of this.edgeSnowFalls){
+      if(sheet.values?.some(value=>value>.25))
+        sheets.push({x:(sheet.start||0)*8+(sheet.vx||0),y:sheet.y,
+          vy:Math.max(0,sheet.vy||0),age:0,values:Float32Array.from(sheet.values)});
+    }
+    return {flakes,sheets};
+  }
+  transitionViewSnow(){
+    const falling=this.captureNavigationSnow();
+    // Remove every old collision surface before the replacement view can be
+    // scanned. Old snow is visual-only and CANNOT stick to unrelated new cards.
+    this.resetSceneForNavigation();
+    this.navigationSnow=falling.flakes;
+    this.navigationSnowSheets=falling.sheets;
+    this.navigationTransitionActive=true;
+    this.navigationTransitionAt=performance.now();
+    this.scheduleNavigationScans();
+    this.ensureLoop();
+  }
+  cancelNavigationScans(){
+    this.navigationScanGeneration++;
+    for(const timer of this.navigationScanTimers)clearTimeout(timer);
+    this.navigationScanTimers.clear();
+  }
+  scheduleNavigationScans(){
+    // HA can change location before its cards and nested shadow roots render.
+    // Refresh on the next task AND after asynchronous panel/card rendering.
+    this.cancelNavigationScans();
+    const generation=this.navigationScanGeneration;
+    for(const delay of [0,120,380,850,1700,2900]){
+      const timer=setTimeout(()=>{
+        this.navigationScanTimers.delete(timer);
+        if(generation!==this.navigationScanGeneration)return;
+        if(this.checkViewChange())return; // a newer route superseded this one
+        const old=[...this.shelves.keys()];
+        const disconnected=old.filter(node=>!node.isConnected).length;
+        if(old.length&&disconnected>old.length*.6){
+          // The next view may arrive AFTER the first forced scan. Those old
+          // DOM cards carried ZERO post-navigation snow, so replacing them
+          // must not clear the snow already falling from the previous view.
+          // For same-URL view swaps with no prior transition, however, release
+          // their real snow and reset the scene exactly once.
+          if(this.navigationTransitionActive&&performance.now()-this.navigationTransitionAt<3400){
+            this.shelves.clear();this.shelfIndex=new Map();
+            this.cards=[];this.labels=[];
+          }else{this.transitionViewSnow();return;}
+        }
+        this.domDirty=true;
+        this.scanDom(performance.now(),true);
+        this.dashboardVisible=fxIsDashboard(this.hass);
+        this.ensureLoop();
+      },delay);
+      this.navigationScanTimers.add(timer);
+    }
+  }
+  drawNavigationSnow(ctx,dt){
+    if(!this.navigationSnow.length&&!this.navigationSnowSheets.length)return;
+    ctx.save();
+    const flakes=[];
+    for(const p of this.navigationSnow){
+      p.age+=dt;p.vy=Math.min(1000,p.vy+620*dt);
+      p.vx+=(this.gustVelocity*.09-p.vx)*Math.min(1,dt*.30);
+      p.x+=p.vx*dt;p.y+=p.vy*dt;
+      if(p.age>3.5||p.y-p.r>this.h||p.x<-30||p.x>this.w+30)continue;
+      ctx.globalAlpha=Math.max(0,Math.min(1,(3.5-p.age)*1.3))*.94;
+      const r=p.r;
+      ctx.drawImage(this.snowSprite,p.x-r,p.y-r,2*r,2*r);
+      flakes.push(p);
+    }
+    this.navigationSnow=flakes;
+    const sheets=[];
+    for(const sheet of this.navigationSnowSheets){
+      sheet.age+=dt;sheet.vy=Math.min(1000,sheet.vy+880*dt);
+      sheet.y+=sheet.vy*dt;
+      const maxHeight=Math.max(0,...sheet.values);
+      if(sheet.age>2.8||sheet.y-maxHeight>this.h+4)continue;
+      ctx.globalAlpha=fxClamp(1-sheet.age/2.5,0,1);
+      const startX=sheet.x,edge=sheet.y,values=sheet.values;
+      ctx.beginPath();ctx.moveTo(startX,edge);
+      ctx.lineTo(startX,edge-values[0]);
+      for(let i=1;i<values.length;i++)ctx.lineTo(startX+i*8,edge-values[i]);
+      ctx.lineTo(startX+(values.length-1)*8,edge);ctx.closePath();
+      const g=ctx.createLinearGradient(0,edge-maxHeight,0,edge);
+      g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d3eaf8');
+      ctx.fillStyle=g;ctx.fill();sheets.push(sheet);
+    }
+    this.navigationSnowSheets=sheets;
+    ctx.restore();
   }
   resetSceneForNavigation(){
     // Never transport particles/snow/piles/rope/rocket timers between HA views.
     this.clearGifts();this.clearEggs();this.resetPhysics();
-    this.snowline?.fill(0);this.snowChunks=[];this.shelves.clear();this.shelfIndex=new Map();
+    this.cancelNavigationScans();
+    this.snowline?.fill(0);this.snowChunks=[];this.edgeSnowFalls=[];
+    this.navigationSnow=[];this.navigationSnowSheets=[];this.scrollOffsets=new WeakMap();
+    this.navigationTransitionActive=false;this.navigationTransitionAt=0;
+    this.scrollPending=false;this.lastScrollAt=0;
+    this.shelves.clear();this.shelfIndex=new Map();
     this.cards=[];this.labels=[];this.lastScan=0;this.lastGeometry=0;this.domDirty=true;
     this.fireworks=[];this.fireSparks=[];this.fireBursts=[];this.hearts=[];this.nextFirework=0;
     this.balloons=[];this.nameBalloonGroups=[];this.balloonFragments=[];this.shards=[];this.nextOrnament=0;this.nextEgg=0;
@@ -1941,7 +2081,8 @@ class WeatherFXEngine {
     this.selectHoliday();this.control?.refreshStatus();this.ensureLoop();
   }
   active(){
-    return !!this.ctx&&this.config.enabled&&this.config.intensity>0&&(this.enabledPhenomena.size>0||this.windActive&&(this.config.wind_cards||this.config.storm_letters)||this.letterBursts.length>0||this.holidayMode!=="off"||this.birthdayActive||this.shards.length>0||this.snowChunks.length>0||this.edgeSnowFalls.length>0||this.quake!==null||this.quakeGlyphs.length>0||
+    return !!this.ctx&&this.config.enabled&&this.config.intensity>0&&(this.enabledPhenomena.size>0||this.windActive&&(this.config.wind_cards||this.config.storm_letters)||this.letterBursts.length>0||this.holidayMode!=="off"||this.birthdayActive||this.shards.length>0||this.snowChunks.length>0||this.edgeSnowFalls.length>0||
+       this.navigationSnow.length>0||this.navigationSnowSheets.length>0||this.quake!==null||this.quakeGlyphs.length>0||
        (this.config.bottom_edge_effects&&this.snowline?.some(v=>v>.10))||
        (this.config.snow_edges&&[...this.shelves.values()].some(s=>s.depth>.15)))
       &&(!this.config.dashboard_only||this.dashboardVisible||this.config.test_mode||this.config.holiday_demo!=="auto")&&!document.hidden&&!this.media.matches;
@@ -3845,7 +3986,7 @@ class WeatherFXEngine {
     this.drawShards(ctx,dt);
     ctx.restore();
   }
-  scanDom(now){
+  scanDom(now,force=false){
     if(this.scrollPending&&this.cards.length){
       if(now-this.lastGeometry>115){this.lastGeometry=now;this.updateGeometry(true);}
       this.scrollPending=false;
@@ -3853,8 +3994,8 @@ class WeatherFXEngine {
     if(this.lastScrollAt&&now-this.lastScrollAt>260&&now-this.lastScan>1200){
       this.domDirty=true;this.lastScrollAt=0;
     }
-    if(now-this.lastScan<800)return;
-    const track=this.quake!==null||this.quakeGlyphs.length>0||
+    if(!force&&now-this.lastScan<800)return;
+    const track=force||this.quake!==null||this.quakeGlyphs.length>0||
       (this.config.snow_edges&&this.enabledPhenomena.has("snow"))||
       ["rain","hail","frost","freezing_rain","heat","sweat"].some(k=>this.enabledPhenomena.has(k))||(this.windActive&&(this.config.wind_cards||this.config.storm_letters))||
       (this.config.holiday_gifts&&this.holidayMode==="christmas")||
@@ -3862,7 +4003,7 @@ class WeatherFXEngine {
       (this.birthdayActive&&this.config.birthday_gift_count>0)||this.gifts.length>0||this.eggs.length>0;
     if(!track)return;
     // DOM-wide enumeration occurs only on navigation/refresh and every 12s, NEVER per scroll.
-    if(!this.domDirty&&now-this.lastScan<5000)return;
+    if(!force&&!this.domDirty&&now-this.lastScan<5000)return;
     this.domDirty=false;this.lastScan=now;
     const snap=fxDomSnapshot();this.cards=snap.cards;this.labels=snap.labels;
     const previous=this.shelves;const newShelves=new Map(),claimed=new Set();
@@ -4442,6 +4583,7 @@ class WeatherFXEngine {
     this.drawGroundSnow(ctx);
     this.drawFallingEdgeSnow(ctx,dt);
     this.drawSnowChunks(ctx,dt);
+    this.drawNavigationSnow(ctx,dt);
     this.drawHoliday(ctx,dt,level);
     this.drawBirthday(ctx,dt);
 
