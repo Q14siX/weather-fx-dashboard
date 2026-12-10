@@ -1,61 +1,25 @@
 # Changelog / Änderungsverlauf
 
-## 20261210.172818 — 10.12.2026 — Dashboard-/Ansichtswechsel und Schneefall / View switching and snow shedding
+## 20261210.190135 — 10.12.2026 — Vollständige Gerätesynchronisierung / Full per-user device synchronization
 
 **Deutsch**
 
-- Beim Wechsel zwischen Home-Assistant-Dashboards oder Ansichten fällt angesammelter Kartenschnee als sichtbare Schneepartikel herunter; bisherige Ablagerungen werden nicht auf neue Karten übertragen.
-- Schnee am unteren Bildschirmrand verlässt die alte Ansicht als eine einzige zusammenhängende Schneedecke, ohne blockartige Trennstellen oder doppelte Ablagerungen.
-- Frische Karten- und Kollisionserkennung unmittelbar nach dem Navigieren und nach verzögertem Rendering; auch Karten in offenen Shadow-DOM-Bereichen werden neu erfasst.
-- Wechsel mit unveränderter URL, Hash-Routen, schnelle aufeinanderfolgende Wechsel und schneefreie Ansichten berücksichtigt; alte Kartenreferenzen werden sicher verworfen.
-- Vier gezielte fehlerfreie Chromium-Regressionsprüfungen (zwei Durchläufe jeweils auf Desktop und Smartphone), JavaScript-Syntax- und ZIP-Prüfung.
+- Alle **87 konfigurierbaren Einstellungen** einschließlich Wetterquellen, zusätzlicher Sensoren/Attribute, Animationen, Schnee- und Windphysik, Feiertagen, Tests, Erdbeben, Sprache und Darstellung werden zentral je Home-Assistant-Benutzer gespeichert.
+- Änderungen werden über Home Assistants benutzerbezogene WebSocket-API auf anderen verbundenen Geräten aktualisiert. Bei unterbrochener Verbindung bleiben Änderungen pro Benutzer lokal zwischengespeichert und werden später abgeglichen.
+- Einmalige Migration vorhandener browserlokaler Einstellungen; bestehende zentrale Einstellungen werden nicht durch veraltete lokale Kopien überschrieben.
+- Feldweise Merge-Logik mit deterministischen Versionsmarkierungen reduziert Konflikte bei parallelen Bearbeitungen; ohne serverseitiges Compare-and-swap besteht keine absolute Transaktionsgarantie.
+- Sichtbarer Verbindungs-/Synchronisierungsstatus in **Allgemein**; vollständig deutsch/englisch. Bereits eigenständig synchronisierte Geburtstage bleiben erhalten.
+- Testumfang: JS-Syntaxprüfung, simulierte Mehrgeräte-, Offline-, Migrations-, Benutzertrennungs- und Paralleländerungstests, Browser-UI-Smoke-Test. Ein Test mit einem realen Home-Assistant-Server wurde nicht durchgeführt.
 
 **English**
 
-- Changing Home Assistant dashboards or views releases settled snow from previous cards as falling particles instead of instantly deleting it or carrying it to unrelated new cards.
-- The previous bottom snowbank descends as a single seamless profile without seams or duplicate deposits.
-- Rebuild the collision map immediately after navigation and rescan after asynchronously rendered cards and open shadow roots are ready.
-- Support unchanged-URL view replacements, hash navigation, rapid consecutive switches and changes with no settled snow; discard stale card references.
-- Four focused clean Chromium browser regressions (two desktop and two mobile passes), plus JavaScript syntax and ZIP validation.
+- Synchronize **all 87 configuration fields** across devices per authenticated Home Assistant user, including sensor mappings, animation switches, physics controls, holidays, simulation, earthquake, language and display options.
+- Live WebSocket updates, user-scoped offline caching and automatic reconciliation on reconnect.
+- One-time migration of older local browser preferences without overwriting existing central preferences.
+- Per-field deterministic merge marks reduce losses under concurrent edits; no absolute atomicity guarantee because the generic Home Assistant user-data API has no compare-and-swap.
+- Clear sync status in **General**, in German and English. Existing personal birthday synchronization remains independent and intact.
+- Verified with JS syntax, mocked multi-device/offline/concurrent tests and a browser UI smoke test. Not yet verified against an actual Home Assistant server.
 
-## 20261210.170452 — 10.12.2026 — Scrollrichtung und Schneeträgheit / Directional scroll-snow physics
-
-**Deutsch**
-
-- Behebt das unnatürliche Hochspringen der Schneedecke beim Hochscrollen. Die reale, vorzeichenbehaftete Scrollbewegung entscheidet: Inhalte nach unten drücken den Schnee zusammen, die Gegenrichtung kann ihn kurz sanft abheben.
-- Schneedecke wird nicht mehr bei jedem Scrollereignis synchron hochversetzt; auch kleine Scrollschritte verursachen keinen festen Mindestsprung. Richtungswechsel beschleunigen bereits abgelösten Schnee nach unten.
-- Der erste Scrollwert je Scrollcontainer dient ausschließlich als Startposition; ein vorhandener großer `scrollTop` wird nicht mehr fälschlich als Bewegung interpretiert.
-- Die Schneedecke bleibt eine ungeteilte, zusammenhängende Fläche. Beim Setzen bleibt die Schneemenge erhalten; die konfigurierten Schneehöhen werden berücksichtigt.
-- Zweimal fehlerfreie Chromium-Tests für Desktop und Smartphone (40 gezielte Prüfungen), JavaScript-Syntax und ZIP-Integrität geprüft.
-
-**English**
-
-- Fixed unnatural upward jumping of the snowbank while scrolling upward. The sign of the actual scroll displacement decides whether the snow is pressed downward or briefly, smoothly lifted.
-- Removed immediate position jumps and minimum lift per scroll event; reversing direction accelerates the snow down toward the lower edge.
-- The first scroll event for each nested scroller seeds its position instead of treating its absolute `scrollTop` as a large movement.
-- Kept a single unbroken snow profile with conserved settled snow and configured snow-height limits.
-- Two clean Chromium test runs each for desktop and phone layouts (40 focused checks), plus JavaScript syntax and archive verification.
-
-## 20261210.164603 — 10.12.2026 — Kollisionsflächen / Collision surfaces
-
-**Deutsch**
-
-- Gemeinsame Flächenerkennung für alle von oben fallenden Effekte überarbeitet: Schnee, Regen, Hagel und Feiertagsobjekte treffen nur tatsächlich sichtbare Kartenoberflächen, nicht Überschriften, Titelkarten oder transparente Layout-Hüllen.
-- Echte verschachtelte und bildschirmbreite Karten bleiben erkennbar; benutzerdefinierte Karten ohne sichtbare Aufprallfläche werden nicht als unsichtbare Barrieren betrachtet.
-- Veraltete Kollisionsflächen dürfen nicht im sichtbaren Bereich erhalten bleiben, wenn eine Karte transparent wird oder ihren Kartenstatus verliert. Schnee bleibt auf tatsächlichen Kartenkanten weiterhin möglich.
-- Zwei fokussierte Browser-Testdurchläufe ohne festgestellte Fehler, einschließlich Schnee-, Regen-, Hagel- und Landekollisionen. Versionsnummer nach yyyymmdd.hhmmss erhöht.
-
-**English**
-
-- Unified physical surface detection for falling snow, rain, hail and seasonal objects. Heading/title-only cards and transparent layout wrappers no longer act as invisible roofs.
-- Recognize visible nested, custom and full-width cards while avoiding fake surfaces and duplicate card wrappers.
-- Do not retain stale in-view collision surfaces when a card becomes transparent; genuine card-edge snow accumulation still works.
-- Two clean focused browser regression runs for snowfall, rain impact, hail rebound and object landing; version number incremented.
-
-## 20261210.154136 — 10.12.2026 — Dokumentation / Documentation
-
-- **Deutsch:** README um sämtliche tatsächlich implementierten Tastenkombinationen ergänzt, ausdrücklich mit Windows- und macOS-Tastenbezeichnungen, Fokusregeln und Hinweisen zu möglichen Betriebssystem-/Browser-Konflikten. `RELEASE.md` entsprechend ergänzt; keine Funktionsänderung.
-- **English:** Documented all implemented keyboard shortcuts with separate Windows/macOS key labels, focus requirements, and possible operating system/browser shortcut conflicts. Updated `RELEASE.md`; no functional change.
 
 ## 20261210.011633 — 10.12.2026 — Erstveröffentlichung / Initial Release
 

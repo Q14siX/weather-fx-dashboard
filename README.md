@@ -2,17 +2,9 @@
 
 <p align="center"><strong>🇩🇪 Lebendiges Wetter und besondere Tage auf jedem Home-Assistant-Dashboard.</strong><br><strong>🇬🇧 Living weather and special occasions across your Home Assistant dashboards.</strong></p>
 
-<p align="center">
-  <a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Beispiel.png">
-    <img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Beispiel.png" alt="Weather FX Dashboard – Beispielansicht auf einem Home-Assistant-Dashboard / Example view on a Home Assistant dashboard" width="960">
-  </a>
-</p>
-
-<p align="center"><em>🇩🇪 Beispiel: Wettereffekte direkt über den vorhandenen Home-Assistant-Karten. · 🇬🇧 Example: Weather effects displayed directly over existing Home Assistant cards.</em></p>
-
 <p align="center"><a href="https://buymeacoffee.com/q14six"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee — Q14siX" height="50"></a></p>
 
-**Version 20261210.172818 · Erstveröffentlichung / Initial Release · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
+**Version 20261210.190135 · Gerätesynchronisierung / Cross-device Sync Update · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
 
 ---
 
@@ -55,15 +47,11 @@ Die Intensität und verfügbare Ausprägung hängen von deinen Einstellungen sow
 
 **Temperaturabhängige Schneeschmelze:** Sobald kein Schnee mehr fällt und die gemessene Temperatur über 0 °C liegt, taut vorhandener Schnee langsam **von seiner oberen Oberfläche nach unten** ab. Die Geschwindigkeit steigt moderat mit der Temperatur. Bei 0 °C und kälter sowie bei fehlender Temperatur bleibt der Schnee liegen. Das gilt bei aktivierter Abtauoption auch bei Regen, für Karten, den unteren Displayrand und Schnee auf Dekorationen. Innerhalb des Testmodus bleibt Schnee beim Wechsel von „Schneefall“ zu „sonnig“ erhalten, damit sich die Schmelze mit einer positiven Testtemperatur beobachten lässt. Der Wechsel zwischen Test- und Livebetrieb setzt simulierten Schnee aus Sicherheits- und Trennungsgründen zurück.
 
-**Zusätzliche Schnee- und Regenphysik:** Die Schneeoberfläche auf Karten wackelt bei Wind mit ihrer Karte. Beim Scrollen rieselt vorhandener Kartenschnee ab; Schnee am unteren Displayrand reagiert **richtungsabhängig**: Wenn der Dashboard-Inhalt beim Hochscrollen nach unten wandert, wird die Schneedecke nach unten gedrückt und setzt sich; beim Herunterscrollen kann sie kurz und sanft als **zusammenhängende Schneedecke ohne Blockgrenzen** abheben und fällt zum unteren Rand zurück. Ein Richtungswechsel beschleunigt abgehobenen Schnee nach unten, statt ihn hochspringen zu lassen. Wasser, das von Karten abtropft, setzt eine tatsächlich angesammelte Nässemenge voraus; Schneeabrutsch erzeugt keine beliebig großen Schneeklumpen. Heruntergewehte gewöhnliche Buchstaben und Zahlen gleiten bei vorhandener Bodenschneedecke über deren unebenes Höhenprofil, statt durch den Schnee zu fallen. Die allgemeine Intensität steuert die sichtbare Wirkung der Wetter-, Wind- und Feiertagsanimationen; physikalische Temperaturgrenzen sind davon unabhängig.
+**Zusätzliche Schnee- und Regenphysik:** Die Schneeoberfläche auf Karten wackelt bei Wind mit ihrer Karte. Beim Scrollen rieselt vorhandener Kartenschnee ab; Schnee am unteren Displayrand hebt sich beim Scrollen als eine **zusammenhängende Schneedecke ohne sichtbare Blockgrenzen** ab, bleibt kurz an seiner bisherigen Position und fällt dann als durchgehendes Höhenprofil zum neuen Rand zurück. Wasser, das von Karten abtropft, setzt eine tatsächlich angesammelte Nässemenge voraus; Schneeabrutsch erzeugt keine beliebig großen Schneeklumpen. Heruntergewehte gewöhnliche Buchstaben und Zahlen gleiten bei vorhandener Bodenschneedecke über deren unebenes Höhenprofil, statt durch den Schnee zu fallen. Die allgemeine Intensität steuert die sichtbare Wirkung der Wetter-, Wind- und Feiertagsanimationen; physikalische Temperaturgrenzen sind davon unabhängig.
 
 **Optionales Erdbeben:** Über „Wetter & Quellen → Optionale Ereignissensoren“ lässt sich ausdrücklich ein numerischer Home-Assistant-Magnitudensensor mit optionalem Attribut und Auslöseschwelle angeben. Ohne diese Konfiguration wird kein Erdbeben automatisch ausgelöst. Die Stärke bestimmt, wie stark Karten vorübergehend wackeln. Bei Erschütterungen können **einzelne Buchstaben oder Ziffern**, nicht ganze Texte, abbrechen und herunterfallen; andere Zeichen wackeln oder bleiben leicht schief stehen, bis sie zurückgesetzt werden. Bereits abgelagerter Kartenschnee kann durch das Beben als echte Schnee-Partikel herabfallen. Die zugrunde liegenden Sensorwerte und Texte bleiben unverändert. Im Testbereich kannst du eine Magnitude simulieren und hinterbliebene Schrägstellungen zurücksetzen. Eine bloße Entfernung einer Geolocation-Entität ist **keine** Magnitude.
 
-**Echte Karten statt Überschriften als Aufprallfläche:** Schnee, Regen, Hagel und von oben fallende Feiertagsobjekte verwenden dieselbe Erkennung physisch sichtbarer Kartenflächen. Reine Überschriften-/Titelkarten, transparente Kartenhüllen und unsichtbare interne Bereiche werden nicht als Auffang- oder Aufprallfläche behandelt. Schnee bleibt deshalb nicht mehr auf solchen Textelementen hängen; Regentropfen und Hagelkörner prallen dort ebenfalls nicht ab. An den tatsächlichen Kartenoberkanten bleiben gelegentliche Kollisionen erhalten. Die Erkennung umfasst auch sichtbar gezeichnete benutzerdefinierte und bildschirmbreite Karten.
-
 **Karten sind keine Wettersperren:** Die meisten Schnee-, Regen- und Hagelpartikel ziehen sichtbar vor den Karten vorbei. Nur gelegentlich bleiben Flocken auf einer Kartenkante liegen, prasseln Tropfen darauf oder prallt ein Hagelkorn ab. Schnee kann sich mit der Zeit trotzdem ansammeln. Beim Scrollen gleiten Teile der Schneeschicht von den Karten ab und fallen sichtbar herunter (in den Einstellungen deaktivierbar). Mit der Maus oder dem Finger berührte Wolken lösen sich entlang der Bewegung auf.
-
-**Beim Wechsel des Dashboards oder einer Ansicht:** Bereits angesammelter Schnee löst sich von den bisherigen Karten und fällt als sichtbare Schneepartikel herunter. Die Schneedecke am unteren Bildschirmrand gleitet als **eine zusammenhängende Fläche** aus der alten Ansicht. Die neue Ansicht bekommt eine **eigene, frisch erkannte Kartenlandschaft**: Alter Schnee oder veraltete Kartenkollisionen werden nicht auf neue Karten übertragen. Weil Home Assistant Karten teilweise erst nach dem Navigieren lädt, wird die Erkennung kurzzeitig wiederholt – auch für Karten in offenen Shadow-DOM-Bereichen. Ohne vorhandenen Schnee entsteht beim Wechsel kein künstlicher Schnee.
 
 
 
@@ -77,7 +65,7 @@ Die Intensität und verfügbare Ausprägung hängen von deinen Einstellungen sow
 | 🎈 Geburtstage | Ballons und einzeln geformte Buchstabenballons zeigen den hinterlegten Namen. Auf Geburtstags-Textbanner wird verzichtet. |
 | 🎆 Silvester | Raketen und Feuerwerk schaffen Festtagsstimmung. |
 
-Du bestimmst, welche Anlässe du sehen möchtest. Automatische Feiertagseffekte richten sich nach dem Datum und der Uhrzeit von Home Assistant. Die Geburtstagsliste ist persönlich: Wenn du dich auf mehreren Geräten mit demselben Home-Assistant-Benutzer anmeldest, wird die Liste zwischen diesen Geräten automatisch abgeglichen. Zusätzliche Synchronisierungsknöpfe sind nicht nötig. Bei fehlender Verbindung kann die Aktualisierung verzögert sein.
+Du bestimmst, welche Anlässe du sehen möchtest. Automatische Feiertagseffekte richten sich nach dem Datum und der Uhrzeit von Home Assistant. **Sämtliche Einstellungen und die persönliche Geburtstagsliste werden pro angemeldetem Home-Assistant-Benutzer zentral gespeichert und geräteübergreifend synchronisiert.** Zusätzliche Synchronisierungsknöpfe sind nicht nötig; bei fehlender Verbindung werden Änderungen lokal zwischengespeichert und nach erfolgreicher Wiederverbindung abgeglichen.
 
 
 ### Einstellungen einfach erklärt
@@ -87,56 +75,13 @@ Du bestimmst, welche Anlässe du sehen möchtest. Automatische Feiertagseffekte 
 Du kannst unter anderem die sichtbare Wirkung von Wolken, Niederschlag, Wind, Schneeablagerungen, Kartenbewegungen und Festtagseffekten deinen Vorlieben anpassen. Änderungen lassen sich direkt im Dashboard beobachten. Bestimmte globale Einstellungen können Administratorrechte voraussetzen.
 
 
-### 📷 Einstellungsseiten / Settings screenshots
+### Synchronisierung zwischen allen Geräten
 
-Die folgenden fünf Screenshots wurden mit **`20261210.154136`** aufgenommen; der Aufbau der Einstellungen bleibt auch in der aktuellen Version unverändert. Klicke auf ein Bild, um es in voller Größe anzusehen. Die Bilddateien werden im GitHub-Repository im Ordner **`medien/`** abgelegt.
+Die Konfiguration wird mit der benutzerbezogenen Speicher-API von Home Assistant (`frontend/get_user_data`, `frontend/set_user_data`, `frontend/subscribe_user_data`) synchronisiert. Dazu gehören die gesamte Wetterquellen- und Sensorzuordnung, alle Aktivierungsschalter, numerischen Regler, Feiertags- und Geburtstagseinstellungen, Testmodus samt Testwerten sowie allgemeine Anzeige- und Spracheinstellungen. Die Geburtstagsliste liegt weiterhin in ihrem separaten, ebenfalls benutzergebundenen Speicherbereich.
 
-These five screenshots were captured with **`20261210.154136`**; the settings layout remains unchanged in the current release. Click an image to view it at full size. The images are stored in the repository's **`medien/`** folder.
+Beim ersten Start nach diesem Update werden vorhandene Browser-Einstellungen **einmalig** in die zentrale Konfiguration übernommen, falls es für den Home-Assistant-Benutzer noch keine zentrale Konfiguration gibt. Danach ist die zentrale Fassung maßgeblich; ein weiteres Gerät überschreibt sie nicht mit veralteten lokalen Einstellungen. Änderungen werden zeitnah auf andere verbundene Geräte übertragen. Offlineänderungen werden lokal vorgemerkt und später abgeglichen; unabhängige Änderungen verschiedener Einstellungen werden feldweise zusammengeführt. Bei exakt gleichzeitig geänderten gleichen Feldern wird ein eindeutiger Konfliktentscheid anhand von Versionsmarkierungen getroffen. Home Assistants generische Speicher-API bietet keine atomare Vergleichs-und-Schreib-Operation; daher kann bei sehr ungünstigen parallelen Bearbeitungen keine absolute Konfliktfreiheit garantiert werden.
 
-<table>
-  <tr>
-    <th>🌤️ Wetter &amp; Quellen<br>Weather &amp; Sources</th>
-    <th>✨ Animationen<br>Animations</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Wetter%20%26%20Quellen.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Wetter%20%26%20Quellen.png" alt="Weather FX Dashboard – Wetter & Quellen / Weather & Sources" width="260"></a></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Animationen.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Animationen.png" alt="Weather FX Dashboard – Animationen / Animations" width="260"></a></td>
-  </tr>
-  <tr>
-    <th>🎊 Feiertage<br>Holidays</th>
-    <th>🧪 Tests<br>Tests</th>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Feiertage.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Feiertage.png" alt="Weather FX Dashboard – Feiertage / Holidays" width="260"></a></td>
-    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Tests.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Tests.png" alt="Weather FX Dashboard – Tests / Tests" width="260"></a></td>
-  </tr>
-  <tr>
-    <th colspan="2">⚙️ Allgemein / General</th>
-  </tr>
-  <tr>
-    <td colspan="2" align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Allgemein.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Allgemein.png" alt="Weather FX Dashboard – Allgemein / General" width="440"></a></td>
-  </tr>
-</table>
-
-### Tastenkombinationen unter Windows und macOS
-
-Die folgenden Kürzel sind direkt in Weather FX Dashboard implementiert. Auf dem Mac entspricht die Taste **⌥ Option (Wahltaste)** der Windows-Taste **Alt**. **⇧** bedeutet **Umschalt (Shift)**. **⌘ Command** und **Strg/Ctrl** werden für diese Kürzel **nicht** verwendet.
-
-| Funktion | Windows | macOS |
-|---|---|---|
-| Wettereinstellungen öffnen oder schließen | `Alt + Umschalt + W` | `⌥ Option + ⇧ Umschalt + W` |
-| Weather FX Dashboard vollständig deaktivieren | `Alt + Umschalt + X` | `⌥ Option + ⇧ Umschalt + X` |
-| Geöffnetes Einstellungsfenster schließen | `Esc` | `Esc` |
-| Zum vorherigen / nächsten Einstellungsreiter wechseln | `←` / `→` | `←` / `→` |
-| Zum ersten / letzten Einstellungsreiter wechseln | `Pos1` / `Ende` (`Home` / `End`) | `Home` / `End` (auf vielen MacBook-Tastaturen `Fn` bzw. `🌐 + ←` / `Fn` bzw. `🌐 + →`) |
-
-**Hinweise zur Bedienung:**
-
-- `Alt/Option + Umschalt + W` ist besonders nützlich, wenn das Wettersymbol ausgeblendet ist. Das Kürzel zum Öffnen/Schließen greift **nicht**, während der Fokus in einem Eingabefeld, Textbereich oder Auswahlfeld liegt.
-- `Alt/Option + Umschalt + X` ist **kein Ein-/Aus-Umschalter**: Es deaktiviert die Erweiterung. Zum erneuten Aktivieren öffne die Einstellungen mit `Alt/Option + Umschalt + W` und aktiviere die Erweiterung im Bereich **Darstellung** wieder.
-- Für `←`, `→`, `Home` und `End` muss zunächst ein **Reiter im Einstellungsfenster den Tastaturfokus** haben (gegebenenfalls mit `Tab` dorthin wechseln). Die Pfeiltasten wirken dann auf die Reiterauswahl, nicht global im Dashboard.
-- Auf manchen Systemen, in bestimmten Browsern oder bei aktiven Betriebssystem-Kurzbefehlen können Tastenkombinationen bereits anderweitig belegt sein. Nutze in diesem Fall das Wettersymbol beziehungsweise die sichtbaren Bedienelemente. Auf Touch-Geräten sind keine Hardwaretasten erforderlich.
-
+Der Synchronisierungsstatus wird unter **Allgemein** angezeigt. Die Synchronisierung erfordert eine funktionierende Verbindung zum Home-Assistant-Server; reine Browseränderungen ohne Home-Assistant-Benutzerkonto werden nicht geräteübergreifend geteilt. Vorhandene Admin-Berechtigungen für globale Einstellungen bleiben unverändert.
 
 ### Testmodus: alles ansehen, unabhängig vom Wetter
 
@@ -149,7 +94,7 @@ Das Wettersymbol signalisiert auf einen Blick den Zustand: **Grün** steht für 
 
 ### Smartphone, Tablet und Computer
 
-Weather FX Dashboard passt seine Darstellung an unterschiedliche Bildschirmgrößen und Ausrichtungen an. Du kannst dasselbe Home-Assistant-Dashboard auf dem Wandtablet, dem MacBook und dem Smartphone verwenden. Wetter- und Darstellungseinstellungen können geräte- bzw. browserbezogen sein; die persönliche Geburtstagsliste wird für denselben Home-Assistant-Benutzer zentral verwaltet.
+Weather FX Dashboard passt seine Darstellung an unterschiedliche Bildschirmgrößen und Ausrichtungen an. Du kannst dasselbe Home-Assistant-Dashboard auf dem Wandtablet, dem MacBook und dem Smartphone verwenden. **Alle 87 Konfigurationsfelder** (Wetterquellen, Sensor- und Attributzuordnungen, Effekte, Regler, Testwerte, Feiertagsoptionen, Sprache und Darstellung) werden zentral pro Home-Assistant-Benutzer gespeichert und auf allen angemeldeten Geräten abgeglichen. Die jeweils sichtbare Darstellung kann sich wegen Bildschirmgröße, Hardwareleistung, Dashboardinhalt oder den geräteeigenen Einstellungen zur Bewegungsreduzierung trotzdem unterscheiden.
 
 
 ### Installation und erste Schritte
@@ -172,9 +117,9 @@ Für die normale Installation ist keine separate Wetterkarte auf jeder Seite erf
 
 **Kann ich Weihnachten oder Schnee im Sommer ausprobieren?** Ja, der Testmodus ist unabhängig vom tatsächlichen Wetter und Datum.
 
-**Werden Geburtstage auf Smartphone und Computer angezeigt?** Ja, sofern auf beiden Geräten derselbe Home-Assistant-Benutzer verwendet wird und die Verbindung zur zentralen Speicherung funktioniert.
+**Sind wirklich alle Einstellungen auf Smartphone und Computer gleich?** Ja. Mit demselben Home-Assistant-Benutzer werden alle Weather-FX-Einstellungen und Geburtstage zentral synchronisiert; nach Offlinephasen erfolgt der Abgleich automatisch. Andere Home-Assistant-Benutzer haben getrennte Konfigurationen.
 
-**Warum sieht mein Smartphone anders aus?** Manche Anzeigeeinstellungen gelten nur für das jeweilige Gerät bzw. dessen Browser; außerdem kann die kleinere Bildschirmfläche die Darstellung beeinflussen.
+**Warum sieht mein Smartphone anders aus?** Die Weather-FX-Konfiguration ist dieselbe, aber Bildschirmgröße, Hardwareleistung, Dashboardinhalt und die systemweite Bewegungsreduzierung können das sichtbare Ergebnis beeinflussen.
 
 **Ist eine manuelle Registrierung der Dashboard-Ressource nötig?** Im normalen, durch Home Assistant verwalteten Ressourcenmodus sollte HACS beziehungsweise der HACS Erweiterungsmanager das übernehmen. Bei ausdrücklich in YAML verwalteten Ressourcen gelten besondere Einschränkungen.
 
@@ -219,13 +164,9 @@ The exact appearance depends on your settings and the weather information availa
 
 **Temperature-dependent snowmelt:** When snowfall ends and the reported temperature rises above 0 °C, accumulated snow gradually recedes **from the top of the snow layer downward**. Warmer readings produce somewhat faster melting. At or below freezing, or when the temperature is unavailable, the snow stays in place. With thawing enabled, this applies to cards, the lower screen edge and decorations—even during rain. Within test mode, snow persists when you change the test weather from snowy to sunny, allowing you to test thawing using a positive test temperature. Switching between test and live modes clears simulated snow to keep the scenarios isolated.
 
-**Additional snow and runoff physics:** Snowcaps sway with their own cards in wind. Scrolling sheds accumulated card snow; snow at the lower screen edge now responds to **scroll direction**. When scrolling upward moves dashboard content down, the bank is pressed downward and settles. In the reverse direction it may gently lift as **one seamless snowbank** and fall back without segmented blocks, abrupt jumps or duplication. Card runoff now consumes water actually accumulated on a card; falling snow chunks are proportional to the amount released. Storm-blown ordinary letters and numbers travel along the uneven ground-snow surface rather than clipping through it. The global Intensity slider scales the appearance of weather, wind and holiday effects; physical temperature thresholds are independent of visual intensity.
-
-**Changing dashboards or views:** Existing card snow detaches as visibly falling flakes, while the bank at the lower screen edge leaves as **one continuous snow profile**. Old snow and outdated collision surfaces are never assigned to the new view. Cards are detected again after navigation, including content loaded asynchronously and cards in open shadow roots. Switching views without accumulated snow does not create artificial snowfall.
+**Additional snow and runoff physics:** Snowcaps sway with their own cards in wind. Scrolling sheds accumulated card snow; snow along the lower edge lifts briefly as **one seamless snowbank** and falls as a continuous terrain profile to the new screen edge, without segmented blocks or duplication. Card runoff now consumes water actually accumulated on a card; falling snow chunks are proportional to the amount released. Storm-blown ordinary letters and numbers travel along the uneven ground-snow surface rather than clipping through it. The global Intensity slider scales the appearance of weather, wind and holiday effects; physical temperature thresholds are independent of visual intensity.
 
 **Optional earthquake effects:** Under Weather & sources → Optional event sensors, explicitly configure a numeric Home Assistant magnitude sensor, optionally an attribute, and a trigger threshold. Without that configuration, no automatic earthquake is triggered. The magnitude drives reversible shaking of dashboard cards. Individual letters and digits, rather than complete labels, may visually fall or stay tilted until reset. Real accumulated snow may shake off the cards during a quake. The underlying Home Assistant readings and text remain unchanged. Test a magnitude and reset persistent tilts in the Tests tab. A geolocation entity's distance is **not** an earthquake magnitude.
-
-**Only real card surfaces catch falling effects:** Snow, rain, hail and falling seasonal decorations all use the same physical-card surface detection. Heading/title-only cards, transparent wrappers and invisible internal containers do not catch particles or objects. Snow cannot accumulate on these labels, and rain/hail won't splash or bounce there. Occasional interactions with genuinely visible card edges remain, including wide and visually bounded custom cards.
 
 **Cards are not weather barriers:** Most snowflakes, raindrops and hailstones keep passing in front of cards. Only a subset settles, splashes or bounces at the edges. Snow can still gradually accumulate. Scrolling makes part of the accumulated snow detach and fall visibly (configurable). Clouds dissolve along your mouse or touch path.
 
@@ -241,7 +182,7 @@ The exact appearance depends on your settings and the weather information availa
 | 🎈 Birthdays | Balloons and separate letter-shaped balloons display the saved name, without text banners. |
 | 🎆 New Year's Eve | Rockets and fireworks add a festive touch. |
 
-You choose the occasions you want to display. Automatic holiday effects use the date and time reported by Home Assistant. Your birthday list belongs to your Home Assistant user; it is automatically shared between devices signed in with the same account. There is no manual sync button. Synchronization may be delayed when offline.
+You choose which occasions to display. Automatic holiday effects use the date and time reported by Home Assistant. **All settings and your birthday list are stored centrally per authenticated Home Assistant user and synchronized across all devices signed in to that account.** No manual sync button is needed; offline changes are cached on the device and reconciled automatically after reconnecting.
 
 
 ### Understanding the settings
@@ -251,25 +192,13 @@ Open the settings using the weather icon in the bottom-right corner. Choose your
 You can fine-tune the appearance of clouds, precipitation, wind, snow deposits, card movement and holiday animations. Changes can be previewed directly on your dashboard. Some global settings may require administrator permissions.
 
 
-### Keyboard shortcuts on Windows and macOS
+### Synchronization across all your devices
 
-The shortcuts below are implemented by Weather FX Dashboard itself. On a Mac, **⌥ Option (Alt)** corresponds to **Alt** on Windows. **⇧** means **Shift**. These shortcuts do **not** use **⌘ Command** or **Ctrl**.
+The plugin uses Home Assistant's authenticated user-data WebSocket API (`frontend/get_user_data`, `frontend/set_user_data`, `frontend/subscribe_user_data`). All weather sources and attribute mappings, switches, sliders, holidays and birthdays, test mode and its values, language and display options are synchronized per account. The birthday list remains in its separate user-scoped record.
 
-| Action | Windows | macOS |
-|---|---|---|
-| Open or close Weather FX settings | `Alt + Shift + W` | `⌥ Option + ⇧ Shift + W` |
-| Disable Weather FX Dashboard completely | `Alt + Shift + X` | `⌥ Option + ⇧ Shift + X` |
-| Close the open settings panel | `Esc` | `Esc` |
-| Move to the previous / next settings tab | `←` / `→` | `←` / `→` |
-| Select the first / last settings tab | `Home` / `End` | `Home` / `End` (often `Fn` or `🌐 + ←` / `Fn` or `🌐 + →` on MacBook keyboards) |
+On the first launch after this update, existing browser settings are migrated **once** if the account has no central settings yet. Thereafter the central record takes precedence over stale browser preferences. Other connected devices receive updates automatically. Offline edits are cached and reconciled on reconnection; edits to different fields are merged, while conflicting simultaneous edits to the same field use deterministic version stamps. Home Assistant's generic user store does not provide atomic compare-and-swap, so absolute conflict freedom cannot be guaranteed under every concurrent update scenario.
 
-**Usage notes:**
-
-- `Alt/Option + Shift + W` is useful when the weather settings icon is hidden. It does **not** open or close settings while the keyboard focus is inside an input, textarea or select field.
-- `Alt/Option + Shift + X` is **not a toggle**: it disables the extension. To re-enable it, open settings with `Alt/Option + Shift + W` and switch the extension back on under **Display**.
-- `←`, `→`, `Home` and `End` navigate settings tabs **only when a tab has keyboard focus** (use `Tab` to focus a settings tab first if necessary).
-- Some browsers and operating systems reserve certain shortcuts. If one is intercepted, use the weather icon or the visible controls instead. Touch devices do not require a physical keyboard.
-
+The synchronization status is displayed under **General**. A working connection to Home Assistant and a signed-in user are required for cross-device synchronization. Existing administrator permissions remain unchanged.
 
 ### Try every effect with Test mode
 
@@ -282,7 +211,7 @@ The weather icon shows the current state: **Green** means normal operation with 
 
 ### Mobile, tablet and desktop
 
-The effects adapt to different screen sizes and orientations. You can use the same Home Assistant dashboard on your wall tablet, MacBook and smartphone. Some weather and display preferences are browser- or device-specific, while your personal birthday list is stored centrally for your Home Assistant account.
+The effects adapt to different screen sizes and orientations. You can use the same Home Assistant dashboard on your wall tablet, MacBook and smartphone. **All 87 configuration fields**, including weather sources, sensor and attribute mappings, animations, sliders, test settings, holidays, language and display preferences, are synchronized per Home Assistant user. Visual results can still differ because of screen size, device performance, dashboard content or system-level reduced-motion settings.
 
 
 ### Installation and getting started
@@ -305,9 +234,9 @@ No separate weather card is needed on each dashboard page. HACS or the Home Assi
 
 **Can I preview snow or Christmas effects in summer?** Yes, Test mode works independently of the actual weather and date.
 
-**Will birthdays appear on both my phone and computer?** Yes, when both use the same Home Assistant user and central syncing is available.
+**Are all settings shared between my phone and computer?** Yes. All Weather FX settings and birthdays are stored per Home Assistant user and synchronized automatically. Offline changes are reconciled on reconnection, and different Home Assistant users remain isolated.
 
-**Why does my phone look different?** Some display preferences are specific to the browser or device, and a smaller screen may present the effects differently.
+**Why does my phone look different?** The settings are shared, but screen size, device performance, dashboard content and system-level reduced-motion settings can affect the visible result.
 
 **Do I need to register a dashboard resource manually?** Not with the normal, Home Assistant-managed resource storage when HACS or the HACS extension manager registers it. YAML-managed setups are a special case.
 
@@ -334,6 +263,6 @@ No separate weather card is needed on each dashboard page. HACS or the Home Assi
 
 ### Release und Prüfinformationen / Release & verification
 
-Die Hinweise zur Erstveröffentlichung, Kompatibilität, den Fehlerbehebungen und den Prüfumfängen stehen in [RELEASE.md](RELEASE.md).
+Die Hinweise zur aktualisierten Gerätesynchronisierung, Installation, Kompatibilität und den tatsächlich durchgeführten Tests stehen in [RELEASE.md](RELEASE.md).
 
-For initial publication, supported installation paths, resolved defects and the test scope, consult [RELEASE.md](RELEASE.md).
+For cross-device settings synchronization, installation, compatibility and the actual verification scope, consult [RELEASE.md](RELEASE.md).
