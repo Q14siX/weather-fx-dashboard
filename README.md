@@ -12,7 +12,7 @@
 
 <p align="center"><a href="https://buymeacoffee.com/q14six"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee — Q14siX" height="50"></a></p>
 
-**Version 20261210.154136 · Erstveröffentlichung / Initial Release · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
+**Version 20261210.164603 · Erstveröffentlichung / Initial Release · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
 
 ---
 
@@ -59,6 +59,8 @@ Die Intensität und verfügbare Ausprägung hängen von deinen Einstellungen sow
 
 **Optionales Erdbeben:** Über „Wetter & Quellen → Optionale Ereignissensoren“ lässt sich ausdrücklich ein numerischer Home-Assistant-Magnitudensensor mit optionalem Attribut und Auslöseschwelle angeben. Ohne diese Konfiguration wird kein Erdbeben automatisch ausgelöst. Die Stärke bestimmt, wie stark Karten vorübergehend wackeln. Bei Erschütterungen können **einzelne Buchstaben oder Ziffern**, nicht ganze Texte, abbrechen und herunterfallen; andere Zeichen wackeln oder bleiben leicht schief stehen, bis sie zurückgesetzt werden. Bereits abgelagerter Kartenschnee kann durch das Beben als echte Schnee-Partikel herabfallen. Die zugrunde liegenden Sensorwerte und Texte bleiben unverändert. Im Testbereich kannst du eine Magnitude simulieren und hinterbliebene Schrägstellungen zurücksetzen. Eine bloße Entfernung einer Geolocation-Entität ist **keine** Magnitude.
 
+**Echte Karten statt Überschriften als Aufprallfläche:** Schnee, Regen, Hagel und von oben fallende Feiertagsobjekte verwenden dieselbe Erkennung physisch sichtbarer Kartenflächen. Reine Überschriften-/Titelkarten, transparente Kartenhüllen und unsichtbare interne Bereiche werden nicht als Auffang- oder Aufprallfläche behandelt. Schnee bleibt deshalb nicht mehr auf solchen Textelementen hängen; Regentropfen und Hagelkörner prallen dort ebenfalls nicht ab. An den tatsächlichen Kartenoberkanten bleiben gelegentliche Kollisionen erhalten. Die Erkennung umfasst auch sichtbar gezeichnete benutzerdefinierte und bildschirmbreite Karten.
+
 **Karten sind keine Wettersperren:** Die meisten Schnee-, Regen- und Hagelpartikel ziehen sichtbar vor den Karten vorbei. Nur gelegentlich bleiben Flocken auf einer Kartenkante liegen, prasseln Tropfen darauf oder prallt ein Hagelkorn ab. Schnee kann sich mit der Zeit trotzdem ansammeln. Beim Scrollen gleiten Teile der Schneeschicht von den Karten ab und fallen sichtbar herunter (in den Einstellungen deaktivierbar). Mit der Maus oder dem Finger berührte Wolken lösen sich entlang der Bewegung auf.
 
 
@@ -85,9 +87,9 @@ Du kannst unter anderem die sichtbare Wirkung von Wolken, Niederschlag, Wind, Sc
 
 ### 📷 Einstellungsseiten / Settings screenshots
 
-Die folgenden fünf Screenshots zeigen die Einstellungen der Version **`20261210.154136`**. Klicke auf ein Bild, um es in voller Größe anzusehen. Die Bilddateien werden im GitHub-Repository im Ordner **`medien/`** abgelegt.
+Die folgenden fünf Screenshots wurden mit **`20261210.154136`** aufgenommen; der Aufbau der Einstellungen bleibt auch in der aktuellen Version unverändert. Klicke auf ein Bild, um es in voller Größe anzusehen. Die Bilddateien werden im GitHub-Repository im Ordner **`medien/`** abgelegt.
 
-These five screenshots show the settings of version **`20261210.154136`**. Click an image to view it at full size. The images are stored in the repository's **`medien/`** folder.
+These five screenshots were captured with **`20261210.154136`**; the settings layout remains unchanged in the current release. Click an image to view it at full size. The images are stored in the repository's **`medien/`** folder.
 
 <table>
   <tr>
@@ -218,6 +220,8 @@ The exact appearance depends on your settings and the weather information availa
 **Additional snow and runoff physics:** Snowcaps sway with their own cards in wind. Scrolling sheds accumulated card snow; snow along the lower edge lifts briefly as **one seamless snowbank** and falls as a continuous terrain profile to the new screen edge, without segmented blocks or duplication. Card runoff now consumes water actually accumulated on a card; falling snow chunks are proportional to the amount released. Storm-blown ordinary letters and numbers travel along the uneven ground-snow surface rather than clipping through it. The global Intensity slider scales the appearance of weather, wind and holiday effects; physical temperature thresholds are independent of visual intensity.
 
 **Optional earthquake effects:** Under Weather & sources → Optional event sensors, explicitly configure a numeric Home Assistant magnitude sensor, optionally an attribute, and a trigger threshold. Without that configuration, no automatic earthquake is triggered. The magnitude drives reversible shaking of dashboard cards. Individual letters and digits, rather than complete labels, may visually fall or stay tilted until reset. Real accumulated snow may shake off the cards during a quake. The underlying Home Assistant readings and text remain unchanged. Test a magnitude and reset persistent tilts in the Tests tab. A geolocation entity's distance is **not** an earthquake magnitude.
+
+**Only real card surfaces catch falling effects:** Snow, rain, hail and falling seasonal decorations all use the same physical-card surface detection. Heading/title-only cards, transparent wrappers and invisible internal containers do not catch particles or objects. Snow cannot accumulate on these labels, and rain/hail won't splash or bounce there. Occasional interactions with genuinely visible card edges remain, including wide and visually bounded custom cards.
 
 **Cards are not weather barriers:** Most snowflakes, raindrops and hailstones keep passing in front of cards. Only a subset settles, splashes or bounces at the edges. Snow can still gradually accumulate. Scrolling makes part of the accumulated snow detach and fall visibly (configurable). Clouds dissolve along your mouse or touch path.
 

@@ -1,5 +1,21 @@
 # Changelog / Änderungsverlauf
 
+## 20261210.164603 — 10.12.2026 — Kollisionsflächen / Collision surfaces
+
+**Deutsch**
+
+- Gemeinsame Flächenerkennung für alle von oben fallenden Effekte überarbeitet: Schnee, Regen, Hagel und Feiertagsobjekte treffen nur tatsächlich sichtbare Kartenoberflächen, nicht Überschriften, Titelkarten oder transparente Layout-Hüllen.
+- Echte verschachtelte und bildschirmbreite Karten bleiben erkennbar; benutzerdefinierte Karten ohne sichtbare Aufprallfläche werden nicht als unsichtbare Barrieren betrachtet.
+- Veraltete Kollisionsflächen dürfen nicht im sichtbaren Bereich erhalten bleiben, wenn eine Karte transparent wird oder ihren Kartenstatus verliert. Schnee bleibt auf tatsächlichen Kartenkanten weiterhin möglich.
+- Zwei fokussierte Browser-Testdurchläufe ohne festgestellte Fehler, einschließlich Schnee-, Regen-, Hagel- und Landekollisionen. Versionsnummer nach yyyymmdd.hhmmss erhöht.
+
+**English**
+
+- Unified physical surface detection for falling snow, rain, hail and seasonal objects. Heading/title-only cards and transparent layout wrappers no longer act as invisible roofs.
+- Recognize visible nested, custom and full-width cards while avoiding fake surfaces and duplicate card wrappers.
+- Do not retain stale in-view collision surfaces when a card becomes transparent; genuine card-edge snow accumulation still works.
+- Two clean focused browser regression runs for snowfall, rain impact, hail rebound and object landing; version number incremented.
+
 ## 20261210.154136 — 10.12.2026 — Dokumentation / Documentation
 
 - **Deutsch:** README um sämtliche tatsächlich implementierten Tastenkombinationen ergänzt, ausdrücklich mit Windows- und macOS-Tastenbezeichnungen, Fokusregeln und Hinweisen zu möglichen Betriebssystem-/Browser-Konflikten. `RELEASE.md` entsprechend ergänzt; keine Funktionsänderung.

@@ -1,6 +1,6 @@
-/* Weather FX Dashboard — v20261210.154136 — HACS/Marketplace dashboard plugin (MIT) */
+/* Weather FX Dashboard — v20261210.164603 — HACS/Marketplace dashboard plugin (MIT) */
 /* One registered JavaScript resource; no dashboard cards or CDN required. */
-const FX_VERSION="20261210.154136";
+const FX_VERSION="20261210.164603";
 // Hard caps represent simultaneous scene objects, never objects per spawn pass.
 const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // A dashboard card is a visual foreground feature, NOT a weatherproof roof.
@@ -9,7 +9,7 @@ const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // produces deposits, splashes or ricochets. Other collision targets (pointer,
 // decorations and lower display edge) retain their existing behavior.
 const FX_CARD_CONTACT_CHANCE=Object.freeze({snow:.30,rain:.18,hail:.23,snowChunk:.35});
-const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.154136",import.meta.url).href;
+const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.164603",import.meta.url).href;
 const FX_KEY="weather-fx-dashboard:settings:v1"; // Preserve existing settings during upgrades.
 const FX_SCROLL_MIGRATION_KEY="weather-fx-dashboard:migrated:scroll-snow:v2";
 // Personal birthday records are isolated per authenticated Home Assistant user.
@@ -621,6 +621,27 @@ function fxComposedAncestor(el,match){
   while(cur){if(cur instanceof Element&&match(cur))return cur;const parent=cur.parentElement;cur=parent||(cur.getRootNode()?.host||null);}
   return null;
 }
+// Only actual, visually bounded card surfaces can catch precipitation or
+// falling decorations. Text-only heading/title cards, transparent wrappers and
+// their internal labels must not become a second invisible physical roof.
+// This ONE registry is shared by snow, rain, hail, frost and holiday objects.
+function fxIsTextOnlyWeatherCard(name){
+  return /(?:^|-)(?:heading|header|title)(?:-|$)/.test(name||"");
+}
+function fxHasVisibleCardSurface(style){
+  const color=String(style.backgroundColor||"").trim().toLowerCase();
+  const solidBackground=!!color&&!['transparent','initial','inherit','unset','none'].includes(color)&&
+    !/^rgba?\([^)]*,\s*0(?:\.0+)?\s*\)$/.test(color)&&
+    !(color.startsWith('#')&&color.length===5&&color.endsWith('0')); // CSS #RGBA alpha zero.
+  const image=String(style.backgroundImage||"none").trim();
+  const hasImage=!!image&&image!=="none";
+  const hasBorder=['Top','Right','Bottom','Left'].some(side=>
+    (parseFloat(style[`border${side}Width`])||0)>.1&&
+    style[`border${side}Style`]!=="none"&&style[`border${side}Style`]!=="hidden"&&
+    !/^(?:transparent|rgba?\([^)]*,\s*0(?:\.0+)?\s*\))$/i.test(style[`border${side}Color`]||""));
+  const shadow=String(style.boxShadow||"none").trim();
+  return solidBackground||hasImage||hasBorder||(shadow!=="none"&&!!shadow);
+}
 function fxDomSnapshot(){
   const cards=[],labels=[],queue=[document],seen=new Set(),visited=new Set();let roots=0;
   const skip=new Set(["script","style","svg","path","canvas","weather-fx-global-control"]);
@@ -636,25 +657,39 @@ function fxDomSnapshot(){
         // A closed-shadow or shadowless custom *-card needs its host as a
         // fallback; otherwise it will be invisible to the overlay collision map.
         const cardHost=name==="ha-card"||/^[a-z][a-z0-9-]*-card$/.test(name);
-        const className=typeof el.className==="string"?el.className:"";
         const marked=el.hasAttribute("data-weather-fx-shelf");
-        const inCard=fxComposedAncestor(el.parentElement||el.getRootNode()?.host,n=>n.localName==="ha-card"||/^[a-z][a-z0-9-]*-card$/.test(n.localName||""));
-        const decorated=/(^|[\s_-])(card|panel|tile|section|stat|gauge|container|content|surface|header|footer)([\s_-]|$)/i.test(className);
-        const nested=!!inCard&&(decorated||["section","article","header","footer"].includes(name)||marked);
-        if(cardHost||(marked&&!inCard)){
+        const ancestor=el.parentElement||el.getRootNode()?.host;
+        const inCard=fxComposedAncestor(ancestor,n=>n.localName==="ha-card"||/^[a-z][a-z0-9-]*-card$/.test(n.localName||""));
+        // hui-heading-card and similar title-only elements often contain a
+        // transparent ha-card; neither the host nor the inner ha-card is a roof.
+        const textOnly=!marked&&(fxIsTextOnlyWeatherCard(name)||
+          !!fxComposedAncestor(ancestor,n=>fxIsTextOnlyWeatherCard(n.localName)));
+        if(!textOnly&&(cardHost||(marked&&!inCard))){
           const r=el.getBoundingClientRect();
           if(r.width>=85&&r.height>=26&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth){
             const st=getComputedStyle(el);
-            const back=st.backgroundColor;
-            const colored=back!=="transparent"&&back!=="rgba(0, 0, 0, 0)"&&back!=="initial"&&back!==""||st.backgroundImage!=="none";
-            const outline=(parseFloat(st.borderTopWidth)||0)>0&&st.borderTopStyle!=="none"&&st.borderTopColor!=="rgba(0, 0, 0, 0)";
-            const styleRadius=fxRadius(st.borderTopLeftRadius,r.width)>1||fxRadius(st.borderTopRightRadius,r.width)>1;
-            const exposedInternalCard=!!(el.querySelector?.("ha-card")||el.shadowRoot?.querySelector?.("ha-card"));
-            const customFallback=cardHost&&!inCard&&!exposedInternalCard&&name!=="ha-card";
-            const candidate=name==="ha-card"||(marked&&!inCard)||
-              (cardHost&&!inCard&&(colored||outline||styleRadius||customFallback));
-            // Edge-to-edge cards are real cards too, especially on mobile.
-            // Exclude oversized containers, not legitimate full-width/height cards.
+            // A rounded corner alone is NOT evidence of a real card surface.
+            // A transparent wrapper would otherwise catch every falling effect
+            // on top of a heading, regardless of its visual appearance.
+            const visible=st.display!=="none"&&st.visibility!=="hidden"&&Number(st.opacity||1)>0;
+            const painted=fxHasVisibleCardSurface(st);
+            // Only a genuinely painted inner ha-card supersedes its host.
+            // Some custom components contain a transparent ha-card for layout
+            // even though their painted HOST is the actual physical card.
+            const innerCards=name!=="ha-card"?[
+              ...(el.querySelectorAll?.("ha-card")||[]),
+              ...(el.shadowRoot?.querySelectorAll?.("ha-card")||[])
+            ]:[];
+            const exposedInternalCard=innerCards.some(inner=>{
+              const ir=inner.getBoundingClientRect();
+              const is=getComputedStyle(inner);
+              return ir.width>=85&&ir.height>=26&&is.display!=="none"&&
+                is.visibility!=="hidden"&&fxHasVisibleCardSurface(is);
+            });
+            const candidate=visible&&(marked||cardHost&&painted&&!exposedInternalCard)&&
+              (!inCard||name==="ha-card");
+            // Full-width dashboard cards remain valid; invisible layout hosts,
+            // heading strips and unpainted nested subcontainers never do.
             if(candidate&&r.width<=innerWidth+4&&
                (name==="ha-card"||marked||r.height<=Math.max(1200,innerHeight*2.5))){
               const existing=cards.findIndex(c=>Math.abs(c.rect.x-r.x)<3&&Math.abs(c.rect.y-r.y)<3&&
@@ -3847,12 +3882,16 @@ class WeatherFXEngine {
         snowDirty:!old||old.w!==r.width||old.leftY!==radii.leftY||old.rightY!==radii.rightY||old.snowDirty};
       newShelves.set(item.node,shelf);
     }
-    // Keep snow for connected cards that moved out of the viewport. Their
-    // cached geometry is refreshed when they become visible again.
+    // Only keep REAL, still-painted cards that have SCROLLED offscreen.
+    // An in-view heading, removed card or transparent wrapper must never
+    // remain a stale collision surface just because it had snow earlier.
     for(const [node,old] of previous){
-      if(!newShelves.has(node)&&node.isConnected&&old.depth>.12){
-        newShelves.set(node,old);
-      }
+      if(newShelves.has(node)||!node.isConnected||old.depth<=.12)continue;
+      const r=node.getBoundingClientRect();
+      const offscreen=r.bottom<=0||r.top>=this.h-5||r.right<=0||r.left>=this.w;
+      if(!offscreen||fxIsTextOnlyWeatherCard(node.localName)||
+         !fxHasVisibleCardSurface(getComputedStyle(node)))continue;
+      newShelves.set(node,old);
     }
     this.shelves=newShelves;this.rebuildShelfIndex();
     this.enforceSnowHeightCaps();
