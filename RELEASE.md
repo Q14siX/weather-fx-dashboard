@@ -1,6 +1,6 @@
 # Weather FX Dashboard — First Public Release / Erstveröffentlichung
 
-**Release:** `20261210.164603`  
+**Release:** `20261210.170452`  
 **Date / Datum:** 10 December 2026 / 10. Dezember 2026  
 **Repository:** [`Q14siX/weather-fx-dashboard`](https://github.com/Q14siX/weather-fx-dashboard)  
 **Type / Typ:** Home Assistant HACS / Marketplace Dashboard plugin  
@@ -14,7 +14,7 @@ Weather FX Dashboard ergänzt sämtliche Home-Assistant-Dashboards um globale, o
 
 **Korrektur für die Erstveröffentlichung:** Überschriften, reine Titelkarten und transparente Layout-Hüllen werden nicht länger als physische Auflageflächen für Schnee, Regen, Hagel oder Feiertagsobjekte erkannt. Nur tatsächlich sichtbare Kartenoberflächen können gelegentlich Partikel oder Gegenstände auffangen. Bildschirmbreite und benutzerdefinierte Karten mit erkennbarem Kartenhintergrund bleiben berücksichtigt.
 
-**Besondere Interaktionen:** Schnee lässt sich wegwischen und taut bei aktivierter Option oberhalb 0 °C langsam ab; Kartenschnee rieselt bei Scrollen und Erdbeben ab; Schnee am unteren Displayrand bleibt beim Scrollen als zusammenhängende Fläche erhalten. Eiskristalle zerbrechen beim Anklicken oder Antippen. Wind kann ab 95 km/h einzelne Zeichen normaler Kartentexte wegwehen; die Zahl gleichzeitig betroffener Texte ist einstellbar. Bei Erdbeben können einzelne Buchstaben und Ziffern herunterfallen oder schief stehen bleiben, ohne echte Sensorinhalte zu verändern.
+**Besondere Interaktionen:** Schnee lässt sich wegwischen und taut bei aktivierter Option oberhalb 0 °C langsam ab; Kartenschnee rieselt bei Scrollen und Erdbeben ab; Schnee am unteren Displayrand bleibt beim Scrollen als zusammenhängende Fläche erhalten. Beim Hochscrollen wird er nach unten gedrückt, beim Herunterscrollen nur sanft und vorübergehend angehoben; schnelle Richtungswechsel lassen die Schneeschicht kontrolliert wieder absinken. Eiskristalle zerbrechen beim Anklicken oder Antippen. Wind kann ab 95 km/h einzelne Zeichen normaler Kartentexte wegwehen; die Zahl gleichzeitig betroffener Texte ist einstellbar. Bei Erdbeben können einzelne Buchstaben und Ziffern herunterfallen oder schief stehen bleiben, ohne echte Sensorinhalte zu verändern.
 
 **Tastaturbedienung:** Die README erläutert alle implementierten Kürzel getrennt für Windows und macOS, einschließlich Einstellungen öffnen/schließen, Effekte deaktivieren sowie Tastaturnavigation durch die Einstellungsreiter.
 
@@ -31,7 +31,7 @@ Eine verwaltete Dashboard-Ressource wird von HACS/Marketplace im unterstützten 
 
 ### Qualitätssicherung
 
-Der ursprüngliche Funktionsumfang wurde bereits in früheren Releases systematisch geprüft. Für diese Korrektur wurden zwei neue, getrennte Browser-Regressionsdurchläufe zur gemeinsamen Kollisionserkennung durchgeführt: sichtbare Karten, Titel-/Überschriftenkarten, verschachtelte und transparente Kartenhüllen, Shadow DOM, bildschirmbreite Karten, Schneeablagerung, Regenaufprall, Hagelrückprall, Landepunkte fallender Feiertagsobjekte und das Entfernen veralteter Kollisionsflächen. Zusätzlich wurden JavaScript-Syntax und ZIP-Integrität geprüft. Ein erneuter vollständiger End-to-End-Test *aller* sonstigen Funktionen in einer echten Home-Assistant-Installation wurde für diese punktuelle Korrektur nicht durchgeführt.
+Der ursprüngliche Funktionsumfang wurde bereits in früheren Releases systematisch geprüft. Für diese Korrektur wurden zwei neue, getrennte Browser-Regressionsdurchläufe zur gemeinsamen Kollisionserkennung durchgeführt: sichtbare Karten, Titel-/Überschriftenkarten, verschachtelte und transparente Kartenhüllen, Shadow DOM, bildschirmbreite Karten, Schneeablagerung, Regenaufprall, Hagelrückprall, Landepunkte fallender Feiertagsobjekte und das Entfernen veralteter Kollisionsflächen. Zusätzlich wurden JavaScript-Syntax und ZIP-Integrität geprüft. Für die neueste Korrektur wurden die richtungsabhängige Scroll-Schneephysik, Schneemassenerhaltung, Richtungswechsel und kleine Scrollbewegungen in jeweils zwei fehlerfreien Chromium-Durchläufen für Desktop und Smartphone geprüft (40 gezielte Einzeltests). Ein erneuter vollständiger End-to-End-Test *aller* sonstigen Funktionen in einer echten Home-Assistant-Installation wurde für diese punktuelle Korrektur nicht durchgeführt.
 
 Die Tests simulieren Home-Assistant-Oberflächen und Daten; sie ersetzen keinen vollständigen End-to-End-Test in einer konkreten Home-Assistant-Installation, insbesondere nicht für Benutzerkonten- und Serversynchronisierung.
 
@@ -43,7 +43,7 @@ Weather FX Dashboard brings configurable weather and celebration animations to e
 
 **Corrected collision targets:** Heading-only cards, text labels and invisible layout wrappers no longer act as physical collision surfaces for falling snow, rain, hail or seasonal decorations. Real, visibly bounded standard and custom cards still support intermittent impacts.
 
-**Physics and interaction:** Settled snow can be wiped away or thaw at above-freezing temperatures (independent switches). A continuous snowbank briefly lifts and falls when scrolling, without segmented blocks. Earthquakes shake cards, release real card snow and visually dislodge or tilt individual letters and digits. Storms affect the selected number of eligible card labels at once, with falling glyphs traveling along the real snow height profile. Clicking/tapping ice crystals shatters them.
+**Physics and interaction:** Settled snow can be wiped away or thaw at above-freezing temperatures (independent switches). The continuous ground-snow bank reacts to the actual scroll direction: upward scrolling presses it down, downward scrolling may lift it gently, and direction reversals make it settle without jumps or segmented blocks. Earthquakes shake cards, release real card snow and visually dislodge or tilt individual letters and digits. Storms affect the selected number of eligible card labels at once, with falling glyphs traveling along the real snow height profile. Clicking/tapping ice crystals shatters them.
 
 **Keyboard access:** See the README for Windows and macOS shortcut tables covering settings, disabling effects and keyboard navigation between settings tabs.
 

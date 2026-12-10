@@ -1,6 +1,6 @@
-/* Weather FX Dashboard — v20261210.164603 — HACS/Marketplace dashboard plugin (MIT) */
+/* Weather FX Dashboard — v20261210.170452 — HACS/Marketplace dashboard plugin (MIT) */
 /* One registered JavaScript resource; no dashboard cards or CDN required. */
-const FX_VERSION="20261210.164603";
+const FX_VERSION="20261210.170452";
 // Hard caps represent simultaneous scene objects, never objects per spawn pass.
 const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // A dashboard card is a visual foreground feature, NOT a weatherproof roof.
@@ -9,7 +9,7 @@ const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // produces deposits, splashes or ricochets. Other collision targets (pointer,
 // decorations and lower display edge) retain their existing behavior.
 const FX_CARD_CONTACT_CHANCE=Object.freeze({snow:.30,rain:.18,hail:.23,snowChunk:.35});
-const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.164603",import.meta.url).href;
+const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.170452",import.meta.url).href;
 const FX_KEY="weather-fx-dashboard:settings:v1"; // Preserve existing settings during upgrades.
 const FX_SCROLL_MIGRATION_KEY="weather-fx-dashboard:migrated:scroll-snow:v2";
 // Personal birthday records are isolated per authenticated Home Assistant user.
@@ -1315,10 +1315,15 @@ class WeatherFXEngine {
       const target=event.target===document||event.target===window?
         (document.scrollingElement||document.documentElement):event.target;
       if(!(target instanceof Element))return;
-      const current=Number(target.scrollTop)||0;
+      // CSSOM scrollTop can be negative during Safari elastic overscroll.
+      // On the first event for a nested scroller we know its absolute offset,
+      // but NOT the direction it moved. Seed the baseline rather than
+      // interpreting a possibly large scrollTop as an upward snow impulse.
+      const current=Math.max(0,Number(target.scrollTop)||0);
       const before=this.scrollOffsets.get(target);
       this.scrollOffsets.set(target,current);
-      const delta=before===undefined?current:current-before;
+      if(before===undefined)return;
+      const delta=current-before;
       if(Math.abs(delta)<.5)return;
       this.detachGroundSnowForScroll(delta);
     };
@@ -4625,16 +4630,44 @@ class WeatherFXEngine {
     }
     ctx.globalAlpha=1;ctx.shadowBlur=0;
   }
+  pressGroundSnowForScroll(distance){
+    // Scrolling UP (scrollTop decreases) moves the dashboard content DOWN.
+    // It presses settled snow toward the lower viewport edge: never launch
+    // a sheet upward in response to a negative signed scroll delta.
+    const sheet=this.edgeSnowFalls[0];
+    if(sheet){
+      sheet.holdUntil=this.t;
+      sheet.lift=0;
+      // Let gravity finish the motion, accelerated by downward scrolling.
+      // Do not change sheet.y here: teleporting is what caused the jump.
+      sheet.vy=Math.max(sheet.vy,fxClamp(140+distance*4,140,720));
+    }
+    const bins=this.snowline;
+    if(!bins?.some(v=>v>.08))return;
+    // A small redistribution of high peaks toward neighboring valleys makes
+    // a bank settle/flatten without deleting or cloning any settled snow.
+    const pressure=fxClamp(distance/240,.012,.09);
+    for(let i=0;i<bins.length-1;i++){
+      const diff=bins[i]-bins[i+1];
+      if(Math.abs(diff)<.12)continue;
+      const moved=Math.abs(diff)*pressure;
+      if(diff>0){bins[i]-=moved;bins[i+1]+=moved;}
+      else{bins[i]+=moved;bins[i+1]-=moved;}
+    }
+    this.ensureLoop();
+  }
   detachGroundSnowForScroll(distance){
     if(!this.config.bottom_edge_effects||!this.config.snow_scroll||!this.snowline?.length)return;
-    const travel=Math.min(118,Math.max(12,Math.abs(distance)*.8));
-    // One uninterrupted strip, with a single y, velocity and saved surface.
-    // Keeping one complete height field avoids the visible seams which arose
-    // when the old code cut the snowbank into independently falling blocks.
+    // Direction matters. Negative scrollTop delta means the *content* moved
+    // downward, so the snow is pressed downward. The opposite direction may
+    // lift snow for a moment, but only through smooth frame-to-frame motion.
+    if(distance<0){this.pressGroundSnowForScroll(-distance);return;}
+    if(distance<=0)return;
+    const lift=fxClamp(distance*.65,0,85);
     let sheet=this.edgeSnowFalls[0];
     if(sheet){
-      sheet.y=Math.max(this.h-155,sheet.y-Math.min(55,travel*.38));
-      sheet.vy=0;sheet.holdUntil=this.t+.16;
+      sheet.lift=fxClamp(Math.max(sheet.lift||0,this.h-sheet.y)+lift,0,85);
+      sheet.holdUntil=this.t+.14;
       if(this.snowline.some(v=>v>.08)){
         for(let i=0;i<Math.min(sheet.values.length,this.snowline.length);i++)
           sheet.values[i]+=this.snowline[i];
@@ -4644,8 +4677,11 @@ class WeatherFXEngine {
       this.ensureLoop();return;
     }
     if(!this.snowline.some(v=>v>.35))return;
-    sheet={start:0,values:Float32Array.from(this.snowline),y:this.h-travel,
-      vy:0,vx:0,holdUntil:this.t+.16,age:0};
+    // Start at the current visible floor; NEVER jump by a minimum 12 px or
+    // by the entire scroll distance in the event handler. Animate upwards
+    // in the renderer while retaining ONE continuous profile.
+    sheet={start:0,values:Float32Array.from(this.snowline),y:this.h,
+      vy:0,vx:0,lift,holdUntil:this.t+.14,age:0};
     this.edgeSnowFalls=[sheet];this.snowline.fill(0);this.ensureLoop();
   }
   finishEdgeSnowFalls(){
@@ -4666,12 +4702,19 @@ class WeatherFXEngine {
     const sheet=this.edgeSnowFalls[0],cap=this.snowHeightCap('ground');
     if(!sheet||cap<=0){this.edgeSnowFalls=[];return;}
     sheet.age+=dt;
-    if(this.t>=sheet.holdUntil){
-      sheet.vy=Math.min(950,sheet.vy+760*dt);
-      // Entire surface drifts as one sheet; no independently displaced slabs.
-      sheet.vx=fxClamp(sheet.vx+this.gustVelocity*.15*dt,-30,30);
-      sheet.y+=sheet.vy*dt;
+    if(this.t<sheet.holdUntil&&(sheet.lift||0)>0){
+      // The bank follows the content upwards smoothly (not a synchronous
+      // position jump for every scroll event). Continued scrolling can
+      // increase the height, but never beyond a small bounded distance.
+      const targetY=this.h-Math.min(85,sheet.lift);
+      sheet.y=Math.max(targetY,sheet.y-380*dt);
+      sheet.vy=0;
+    }else{
+      sheet.vy=Math.min(950,Math.max(0,sheet.vy)+760*dt);
+      sheet.y=Math.min(this.h,sheet.y+sheet.vy*dt);
     }
+    // Entire surface drifts as one sheet; no independently displaced slabs.
+    sheet.vx=fxClamp(sheet.vx+this.gustVelocity*.15*dt,-30,30);
     if(sheet.y>=this.h-1){this.finishEdgeSnowFalls();return;}
     const left=sheet.start*8+sheet.vx,edge=sheet.y,values=sheet.values;
     if(!values.length)return;

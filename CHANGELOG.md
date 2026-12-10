@@ -1,5 +1,23 @@
 # Changelog / Änderungsverlauf
 
+## 20261210.170452 — 10.12.2026 — Scrollrichtung und Schneeträgheit / Directional scroll-snow physics
+
+**Deutsch**
+
+- Behebt das unnatürliche Hochspringen der Schneedecke beim Hochscrollen. Die reale, vorzeichenbehaftete Scrollbewegung entscheidet: Inhalte nach unten drücken den Schnee zusammen, die Gegenrichtung kann ihn kurz sanft abheben.
+- Schneedecke wird nicht mehr bei jedem Scrollereignis synchron hochversetzt; auch kleine Scrollschritte verursachen keinen festen Mindestsprung. Richtungswechsel beschleunigen bereits abgelösten Schnee nach unten.
+- Der erste Scrollwert je Scrollcontainer dient ausschließlich als Startposition; ein vorhandener großer `scrollTop` wird nicht mehr fälschlich als Bewegung interpretiert.
+- Die Schneedecke bleibt eine ungeteilte, zusammenhängende Fläche. Beim Setzen bleibt die Schneemenge erhalten; die konfigurierten Schneehöhen werden berücksichtigt.
+- Zweimal fehlerfreie Chromium-Tests für Desktop und Smartphone (40 gezielte Prüfungen), JavaScript-Syntax und ZIP-Integrität geprüft.
+
+**English**
+
+- Fixed unnatural upward jumping of the snowbank while scrolling upward. The sign of the actual scroll displacement decides whether the snow is pressed downward or briefly, smoothly lifted.
+- Removed immediate position jumps and minimum lift per scroll event; reversing direction accelerates the snow down toward the lower edge.
+- The first scroll event for each nested scroller seeds its position instead of treating its absolute `scrollTop` as a large movement.
+- Kept a single unbroken snow profile with conserved settled snow and configured snow-height limits.
+- Two clean Chromium test runs each for desktop and phone layouts (40 focused checks), plus JavaScript syntax and archive verification.
+
 ## 20261210.164603 — 10.12.2026 — Kollisionsflächen / Collision surfaces
 
 **Deutsch**
