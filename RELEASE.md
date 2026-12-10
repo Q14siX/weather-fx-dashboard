@@ -1,6 +1,6 @@
 # Weather FX Dashboard — First Public Release / Erstveröffentlichung
 
-**Release:** `20261210.011633`  
+**Release:** `20261210.154136`  
 **Date / Datum:** 10 December 2026 / 10. Dezember 2026  
 **Repository:** [`Q14siX/weather-fx-dashboard`](https://github.com/Q14siX/weather-fx-dashboard)  
 **Type / Typ:** Home Assistant HACS / Marketplace Dashboard plugin  
@@ -13,6 +13,8 @@ Weather FX Dashboard ergänzt sämtliche Home-Assistant-Dashboards um globale, o
 **Enthaltene Effekte:** Sonne, Nacht, Wolken, Regen mit gelegentlichen Kartenaufprallen, Schnee mit Ablagerung und Scrollanimation, Hagel, Wind und Böen, Blitz, Nebel, Frostkristalle, Hitze, Regenbogen, Staub, gefrierender Regen, optionale Erdbebenanimationen sowie Weihnachts-, Oster-, Valentinstags-, Silvester- und Geburtstagsanimationen.
 
 **Besondere Interaktionen:** Schnee lässt sich wegwischen und taut bei aktivierter Option oberhalb 0 °C langsam ab; Kartenschnee rieselt bei Scrollen und Erdbeben ab; Schnee am unteren Displayrand bleibt beim Scrollen als zusammenhängende Fläche erhalten. Eiskristalle zerbrechen beim Anklicken oder Antippen. Wind kann ab 95 km/h einzelne Zeichen normaler Kartentexte wegwehen; die Zahl gleichzeitig betroffener Texte ist einstellbar. Bei Erdbeben können einzelne Buchstaben und Ziffern herunterfallen oder schief stehen bleiben, ohne echte Sensorinhalte zu verändern.
+
+**Tastaturbedienung:** Die README erläutert alle implementierten Kürzel getrennt für Windows und macOS, einschließlich Einstellungen öffnen/schließen, Effekte deaktivieren sowie Tastaturnavigation durch die Einstellungsreiter.
 
 ### Installation für GitHub / HACS
 
@@ -38,6 +40,8 @@ Weather FX Dashboard brings configurable weather and celebration animations to e
 **Effects:** Sunshine, night, moving clouds, rain, snow, hail, wind, lightning, fog, ice crystals, heat, rainbows, dust, freezing rain, optional sensor-driven earthquakes and seasonal/birthday scenes. Weather particles occasionally contact cards, but do not treat them as impenetrable barriers.
 
 **Physics and interaction:** Settled snow can be wiped away or thaw at above-freezing temperatures (independent switches). A continuous snowbank briefly lifts and falls when scrolling, without segmented blocks. Earthquakes shake cards, release real card snow and visually dislodge or tilt individual letters and digits. Storms affect the selected number of eligible card labels at once, with falling glyphs traveling along the real snow height profile. Clicking/tapping ice crystals shatters them.
+
+**Keyboard access:** See the README for Windows and macOS shortcut tables covering settings, disabling effects and keyboard navigation between settings tabs.
 
 ### Installation
 

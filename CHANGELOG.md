@@ -1,5 +1,10 @@
 # Changelog / Änderungsverlauf
 
+## 20261210.154136 — 10.12.2026 — Dokumentation / Documentation
+
+- **Deutsch:** README um sämtliche tatsächlich implementierten Tastenkombinationen ergänzt, ausdrücklich mit Windows- und macOS-Tastenbezeichnungen, Fokusregeln und Hinweisen zu möglichen Betriebssystem-/Browser-Konflikten. `RELEASE.md` entsprechend ergänzt; keine Funktionsänderung.
+- **English:** Documented all implemented keyboard shortcuts with separate Windows/macOS key labels, focus requirements, and possible operating system/browser shortcut conflicts. Updated `RELEASE.md`; no functional change.
+
 ## 20261210.011633 — 10.12.2026 — Erstveröffentlichung / Initial Release
 
 **Deutsch**

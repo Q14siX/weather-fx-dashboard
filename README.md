@@ -2,9 +2,17 @@
 
 <p align="center"><strong>🇩🇪 Lebendiges Wetter und besondere Tage auf jedem Home-Assistant-Dashboard.</strong><br><strong>🇬🇧 Living weather and special occasions across your Home Assistant dashboards.</strong></p>
 
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Beispiel.png">
+    <img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Beispiel.png" alt="Weather FX Dashboard – Beispielansicht auf einem Home-Assistant-Dashboard / Example view on a Home Assistant dashboard" width="960">
+  </a>
+</p>
+
+<p align="center"><em>🇩🇪 Beispiel: Wettereffekte direkt über den vorhandenen Home-Assistant-Karten. · 🇬🇧 Example: Weather effects displayed directly over existing Home Assistant cards.</em></p>
+
 <p align="center"><a href="https://buymeacoffee.com/q14six"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee — Q14siX" height="50"></a></p>
 
-**Version 20261210.011633 · Erstveröffentlichung / Initial Release · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
+**Version 20261210.154136 · Erstveröffentlichung / Initial Release · [Deutsch](#-deutsch) · [English](#-english) · [Release-Hinweise / Release notes](RELEASE.md) · [Änderungsverlauf / Changelog](CHANGELOG.md) · [Installation](#installation-und-erste-schritte)**
 
 ---
 
@@ -73,6 +81,57 @@ Du bestimmst, welche Anlässe du sehen möchtest. Automatische Feiertagseffekte 
 Über das Wettersymbol unten rechts öffnest du die Einstellungen. Hier kannst du auswählen, welche Wetterquelle verwendet werden soll, welche Effekte aktiv sind und wie sie sich darstellen. Für feinere Reaktionen können weitere passende Wetterwerte berücksichtigt werden, soweit sie in Home Assistant verfügbar sind. Der Einstellungsbereich zeigt auch die verwendeten Wetterinformationen und ihren Status.
 
 Du kannst unter anderem die sichtbare Wirkung von Wolken, Niederschlag, Wind, Schneeablagerungen, Kartenbewegungen und Festtagseffekten deinen Vorlieben anpassen. Änderungen lassen sich direkt im Dashboard beobachten. Bestimmte globale Einstellungen können Administratorrechte voraussetzen.
+
+
+### 📷 Einstellungsseiten / Settings screenshots
+
+Die folgenden fünf Screenshots zeigen die Einstellungen der Version **`20261210.154136`**. Klicke auf ein Bild, um es in voller Größe anzusehen. Die Bilddateien werden im GitHub-Repository im Ordner **`medien/`** abgelegt.
+
+These five screenshots show the settings of version **`20261210.154136`**. Click an image to view it at full size. The images are stored in the repository's **`medien/`** folder.
+
+<table>
+  <tr>
+    <th>🌤️ Wetter &amp; Quellen<br>Weather &amp; Sources</th>
+    <th>✨ Animationen<br>Animations</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Wetter%20%26%20Quellen.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Wetter%20%26%20Quellen.png" alt="Weather FX Dashboard – Wetter & Quellen / Weather & Sources" width="260"></a></td>
+    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Animationen.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Animationen.png" alt="Weather FX Dashboard – Animationen / Animations" width="260"></a></td>
+  </tr>
+  <tr>
+    <th>🎊 Feiertage<br>Holidays</th>
+    <th>🧪 Tests<br>Tests</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Feiertage.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Feiertage.png" alt="Weather FX Dashboard – Feiertage / Holidays" width="260"></a></td>
+    <td align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Tests.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Tests.png" alt="Weather FX Dashboard – Tests / Tests" width="260"></a></td>
+  </tr>
+  <tr>
+    <th colspan="2">⚙️ Allgemein / General</th>
+  </tr>
+  <tr>
+    <td colspan="2" align="center"><a href="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Allgemein.png"><img src="https://raw.githubusercontent.com/Q14siX/weather-fx-dashboard/main/medien/Allgemein.png" alt="Weather FX Dashboard – Allgemein / General" width="440"></a></td>
+  </tr>
+</table>
+
+### Tastenkombinationen unter Windows und macOS
+
+Die folgenden Kürzel sind direkt in Weather FX Dashboard implementiert. Auf dem Mac entspricht die Taste **⌥ Option (Wahltaste)** der Windows-Taste **Alt**. **⇧** bedeutet **Umschalt (Shift)**. **⌘ Command** und **Strg/Ctrl** werden für diese Kürzel **nicht** verwendet.
+
+| Funktion | Windows | macOS |
+|---|---|---|
+| Wettereinstellungen öffnen oder schließen | `Alt + Umschalt + W` | `⌥ Option + ⇧ Umschalt + W` |
+| Weather FX Dashboard vollständig deaktivieren | `Alt + Umschalt + X` | `⌥ Option + ⇧ Umschalt + X` |
+| Geöffnetes Einstellungsfenster schließen | `Esc` | `Esc` |
+| Zum vorherigen / nächsten Einstellungsreiter wechseln | `←` / `→` | `←` / `→` |
+| Zum ersten / letzten Einstellungsreiter wechseln | `Pos1` / `Ende` (`Home` / `End`) | `Home` / `End` (auf vielen MacBook-Tastaturen `Fn` bzw. `🌐 + ←` / `Fn` bzw. `🌐 + →`) |
+
+**Hinweise zur Bedienung:**
+
+- `Alt/Option + Umschalt + W` ist besonders nützlich, wenn das Wettersymbol ausgeblendet ist. Das Kürzel zum Öffnen/Schließen greift **nicht**, während der Fokus in einem Eingabefeld, Textbereich oder Auswahlfeld liegt.
+- `Alt/Option + Umschalt + X` ist **kein Ein-/Aus-Umschalter**: Es deaktiviert die Erweiterung. Zum erneuten Aktivieren öffne die Einstellungen mit `Alt/Option + Umschalt + W` und aktiviere die Erweiterung im Bereich **Darstellung** wieder.
+- Für `←`, `→`, `Home` und `End` muss zunächst ein **Reiter im Einstellungsfenster den Tastaturfokus** haben (gegebenenfalls mit `Tab` dorthin wechseln). Die Pfeiltasten wirken dann auf die Reiterauswahl, nicht global im Dashboard.
+- Auf manchen Systemen, in bestimmten Browsern oder bei aktiven Betriebssystem-Kurzbefehlen können Tastenkombinationen bereits anderweitig belegt sein. Nutze in diesem Fall das Wettersymbol beziehungsweise die sichtbaren Bedienelemente. Auf Touch-Geräten sind keine Hardwaretasten erforderlich.
 
 
 ### Testmodus: alles ansehen, unabhängig vom Wetter
@@ -182,6 +241,26 @@ You choose the occasions you want to display. Automatic holiday effects use the 
 Open the settings using the weather icon in the bottom-right corner. Choose your weather source, enable or disable effects and adjust their appearance. Where available, additional Home Assistant weather information can make the animations more responsive. The settings also show which weather information is currently being used and its status.
 
 You can fine-tune the appearance of clouds, precipitation, wind, snow deposits, card movement and holiday animations. Changes can be previewed directly on your dashboard. Some global settings may require administrator permissions.
+
+
+### Keyboard shortcuts on Windows and macOS
+
+The shortcuts below are implemented by Weather FX Dashboard itself. On a Mac, **⌥ Option (Alt)** corresponds to **Alt** on Windows. **⇧** means **Shift**. These shortcuts do **not** use **⌘ Command** or **Ctrl**.
+
+| Action | Windows | macOS |
+|---|---|---|
+| Open or close Weather FX settings | `Alt + Shift + W` | `⌥ Option + ⇧ Shift + W` |
+| Disable Weather FX Dashboard completely | `Alt + Shift + X` | `⌥ Option + ⇧ Shift + X` |
+| Close the open settings panel | `Esc` | `Esc` |
+| Move to the previous / next settings tab | `←` / `→` | `←` / `→` |
+| Select the first / last settings tab | `Home` / `End` | `Home` / `End` (often `Fn` or `🌐 + ←` / `Fn` or `🌐 + →` on MacBook keyboards) |
+
+**Usage notes:**
+
+- `Alt/Option + Shift + W` is useful when the weather settings icon is hidden. It does **not** open or close settings while the keyboard focus is inside an input, textarea or select field.
+- `Alt/Option + Shift + X` is **not a toggle**: it disables the extension. To re-enable it, open settings with `Alt/Option + Shift + W` and switch the extension back on under **Display**.
+- `←`, `→`, `Home` and `End` navigate settings tabs **only when a tab has keyboard focus** (use `Tab` to focus a settings tab first if necessary).
+- Some browsers and operating systems reserve certain shortcuts. If one is intercepted, use the weather icon or the visible controls instead. Touch devices do not require a physical keyboard.
 
 
 ### Try every effect with Test mode

@@ -1,6 +1,6 @@
-/* Weather FX Dashboard — v20261210.011633 — HACS/Marketplace dashboard plugin (MIT) */
+/* Weather FX Dashboard — v20261210.154136 — HACS/Marketplace dashboard plugin (MIT) */
 /* One registered JavaScript resource; no dashboard cards or CDN required. */
-const FX_VERSION="20261210.011633";
+const FX_VERSION="20261210.154136";
 // Hard caps represent simultaneous scene objects, never objects per spawn pass.
 const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // A dashboard card is a visual foreground feature, NOT a weatherproof roof.
@@ -9,7 +9,7 @@ const FX_DECORATION_LIMITS=Object.freeze({gifts:8,eggs:10,balloons:9});
 // produces deposits, splashes or ricochets. Other collision targets (pointer,
 // decorations and lower display edge) retain their existing behavior.
 const FX_CARD_CONTACT_CHANCE=Object.freeze({snow:.30,rain:.18,hail:.23,snowChunk:.35});
-const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.011633",import.meta.url).href;
+const FX_EGGS_URL=new URL("./easter-eggs.webp?v=20261210.154136",import.meta.url).href;
 const FX_KEY="weather-fx-dashboard:settings:v1"; // Preserve existing settings during upgrades.
 const FX_SCROLL_MIGRATION_KEY="weather-fx-dashboard:migrated:scroll-snow:v2";
 // Personal birthday records are isolated per authenticated Home Assistant user.
